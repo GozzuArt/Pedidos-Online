@@ -19,6 +19,10 @@ body {
   padding: 48px 15px 15px;
 }
 
+.encabezado {
+  position: relative;
+}
+
 /* TITULOS */
 h1 {
   text-align: center;
@@ -30,9 +34,112 @@ h1 {
   margin-bottom: 44px;
 }
 
+.boton-menu {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.boton-menu span {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: #2b1a1f;
+}
+
 h2 {
   text-align: center;
   margin: 15px 0;
+}
+
+.fondo-menu[hidden] {
+  display: none;
+}
+
+.fondo-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cerrar-fondo-menu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: rgba(34, 24, 27, 0.45);
+}
+
+.menu-informacion {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 88vw);
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px 20px;
+  background: #F8F7F5;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.16);
+  font-family: 'Poppins', sans-serif;
+}
+
+.menu-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.menu-encabezado h2 {
+  margin: 0;
+  text-align: left;
+  font-family: 'Fredoka', sans-serif;
+  color: #2b1a1f;
+}
+
+.cerrar-menu {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #fff;
+  color: #2b1a1f;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.seccion-informativa {
+  margin-bottom: 28px;
+}
+
+.seccion-informativa h3 {
+  margin-bottom: 12px;
+  color: #D9204C;
+  font-size: 17px;
+}
+
+.pasos-compra,
+.estados-pedido {
+  padding-left: 22px;
+}
+
+.pasos-compra li,
+.estados-pedido li {
+  margin-bottom: 12px;
+  color: #444;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 /* BOTONES GENERALES */
@@ -376,4 +483,248 @@ li button {
 
 #contenedorDireccion {
   margin-top: 10px;
+}
+
+.opciones-pago {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #ece7e3;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.opciones-pago legend {
+  padding: 0 6px;
+  font-weight: 600;
+  color: #2b1a1f;
+}
+
+.opciones-pago label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+}
+
+.opciones-pago input {
+  accent-color: #D9204C;
+}
+
+.info-pago,
+.aviso-checkout,
+.estado-stock {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff3e8;
+  color: #4a3530;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.aviso-checkout {
+  border-left: 4px solid #D9204C;
+}
+
+.estado-stock {
+  background: transparent;
+  color: #5f5559;
+  text-align: center;
+}
+
+.seccion-informativa p {
+  margin-bottom: 12px;
+  color: #444;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.boton-tutorial-menu {
+  padding: 0;
+  background: transparent;
+  color: #D9204C;
+  font: inherit;
+  text-align: left;
+}
+
+.boton-tutorial-menu:hover {
+  text-decoration: underline;
+}
+
+.tutorial-bienvenida {
+  width: min(90vw, 460px);
+  max-width: none;
+  max-height: 85vh;
+  max-height: 85dvh;
+  margin: auto;
+  padding: 14px;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: #F8F7F5;
+  box-shadow: 0 16px 48px rgba(34, 24, 27, 0.24);
+  color: #222;
+}
+
+.tutorial-bienvenida[open] {
+  display: block;
+}
+
+.tutorial-bienvenida::backdrop {
+  background: rgba(34, 24, 27, 0.58);
+  backdrop-filter: blur(2px);
+}
+
+.tutorial-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  touch-action: pan-y;
+}
+
+.tutorial-encabezado {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 36px;
+}
+
+.tutorial-cerrar {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #fff;
+  color: #2b1a1f;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.tutorial-imagen {
+  display: block;
+  width: 100%;
+  height: min(38vh, 300px);
+  height: min(38dvh, 300px);
+  object-fit: contain;
+  object-position: center;
+  border-radius: 16px;
+}
+
+.tutorial-titulo {
+  margin: 8px 0 0;
+  color: #2b1a1f;
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(21px, 5vw, 27px);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.tutorial-descripcion {
+  max-width: 38ch;
+  margin: 4px auto 8px;
+  color: #5f5559;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tutorial-progreso {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+}
+
+.tutorial-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d7d2ce;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.tutorial-punto.activo {
+  background: #D9204C;
+  transform: scale(1.2);
+}
+
+.tutorial-indicacion {
+  margin: 4px 0 0;
+  color: #5f5559;
+  font-size: 13px;
+  text-align: center;
+}
+
+.tutorial-desde-derecha {
+  animation: tutorial-entra-derecha 220ms ease-out;
+}
+
+.tutorial-desde-izquierda {
+  animation: tutorial-entra-izquierda 220ms ease-out;
+}
+
+@keyframes tutorial-entra-derecha {
+  from {
+    opacity: 0.55;
+    transform: translateX(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tutorial-entra-izquierda {
+  from {
+    opacity: 0.55;
+    transform: translateX(-18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-height: 520px) {
+  .tutorial-bienvenida {
+    padding: 10px 14px;
+  }
+
+  .tutorial-imagen {
+    height: 30vh;
+    height: 30dvh;
+  }
+
+  .tutorial-descripcion {
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-desde-derecha,
+  .tutorial-desde-izquierda {
+    animation: none;
+  }
+
+  .tutorial-punto {
+    transition: none;
+  }
 }
