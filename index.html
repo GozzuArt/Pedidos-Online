@@ -16,7 +16,22 @@
 <body>
 
 <div id="app">
-  <h1>KÖA</h1>
+  <header class="encabezado">
+    <h1>KÖA</h1>
+    <button
+      id="boton-menu"
+      class="boton-menu"
+      type="button"
+      aria-label="Abrir menú"
+      aria-expanded="false"
+      aria-controls="menu-informacion"
+      onclick="alternarMenu(true)"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
 
   <!-- CATEGORÍAS -->
   <div class="categorias">
@@ -38,13 +53,31 @@
     required
   >
 
+  <fieldset class="opciones-pago">
+    <legend>¿Cómo querés pagar?</legend>
+    <label>
+      <input type="radio" name="medioPago" value="transferencia" required onchange="actualizarInfoPago()">
+      Transferencia bancaria
+    </label>
+    <label>
+      <input type="radio" name="medioPago" value="efectivo" required onchange="actualizarInfoPago()">
+      Efectivo al retirar
+    </label>
+  </fieldset>
+
+  <p id="infoTransferencia" class="info-pago" hidden>
+Confirmado tu pedido, te enviamos los datos para transferir. Pagá y mandanos el comprobante, pero esperá a que te confirmemos que el dinero ingresó antes de pasar a retirar.  </p>
+  <p id="infoEfectivo" class="info-pago" hidden>
+    Podés abonar en efectivo al retirar tu pedido. Te recomendamos traer el importe justo.
+  </p>
+
   <div class="opciones-entrega">
     <label>
       <input
         type="radio"
         name="tipoEntrega"
         value="retiro"
-        onchange="toggleDireccion()"
+        required
       >
       Retiro en local
     </label>
@@ -60,6 +93,10 @@
       placeholder="Dirección de entrega"
     >
   </div>
+
+  <p class="aviso-checkout">
+   Tu pedido se envía por WhatsApp. Esperá nuestra confirmación de stock y precio antes de pagar o pasar a retirar.
+  </p>
 </div>
 
   <!-- CARRITO -->
@@ -79,8 +116,86 @@
       
       Finalizar pedido
     </button>
+    <p id="estado-stock" class="estado-stock" role="status" aria-live="polite">
+      Consultando disponibilidad...
+    </p>
   </div>
 </div>
+
+<div id="fondo-menu" class="fondo-menu" hidden>
+  <aside
+    id="menu-informacion"
+    class="menu-informacion"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-como-funciona"
+    aria-hidden="true"
+  >
+    <div class="menu-encabezado">
+      <h2 id="titulo-como-funciona">¿Cómo funciona?</h2>
+      <button
+        class="cerrar-menu"
+        type="button"
+        aria-label="Cerrar menú"
+        onclick="alternarMenu(false)"
+      >×</button>
+    </div>
+
+    <section class="seccion-informativa" aria-labelledby="titulo-comprar">
+      <h3 id="titulo-comprar">
+        <button class="boton-tutorial-menu" type="button" onclick="abrirTutorialManualmente()">¿Cómo comprar?</button>
+      </h3>
+      <ol class="pasos-compra">
+        <li><strong>Armá tu carrito:</strong> Agregá los productos que necesites a tu pedido.</li>
+        <li><strong>Esperá la confirmación:</strong> Revisaremos el stock y te notificaremos para que puedas realizar el pago.</li>
+        <li><strong>Realizá el pago:</strong> Si elegiste transferencia, KOA te enviará los datos después de confirmar disponibilidad y precio. Enviá el comprobante y esperá la verificación manual del pago. Si elegiste efectivo, aboná al retirar.</li>
+        <li><strong>Retirá tu compra:</strong> Esperá el aviso de KOA antes de acercarte a retirar.</li>
+      </ol>
+    </section>
+
+    <section class="seccion-informativa" aria-labelledby="titulo-estados">
+      <h3 id="titulo-estados">Estados del pedido</h3>
+      <ul class="estados-pedido">
+        <li>Pedido recibido</li>
+        <li>En preparación</li>
+        <li>Pendiente de pago</li>
+        <li>Listo para retirar</li>
+      </ul>
+    </section>
+
+    <section class="seccion-informativa" aria-labelledby="titulo-horarios">
+      <h3 id="titulo-horarios">Horarios y preparación</h3>
+      <p><strong>Atención por WhatsApp</strong><br>Todos los días: 09:00 a 20:00.</p>
+      <p><strong>Retiro de pedidos</strong><br>Todos los días: 10:00 a 20:00.</p>
+      <p>Tiempo estimado de preparación: 10 a 15 minutos después de la confirmación del pedido y del pago, cuando corresponda. Esperá el aviso de KOA antes de acercarte.</p>
+    </section>
+  </aside>
+  <button
+    class="cerrar-fondo-menu"
+    type="button"
+    aria-label="Cerrar menú"
+    onclick="alternarMenu(false)"
+  ></button>
+</div>
+
+<dialog id="tutorial-bienvenida" class="tutorial-bienvenida" aria-labelledby="tutorial-titulo">
+  <div id="tutorial-contenido" class="tutorial-contenido">
+    <div class="tutorial-encabezado">
+      <button class="tutorial-cerrar" type="button" aria-label="Cerrar tutorial" onclick="cerrarTutorial()">×</button>
+    </div>
+    <img id="tutorial-imagen" class="tutorial-imagen" alt="">
+    <h2 id="tutorial-titulo" class="tutorial-titulo"></h2>
+    <p id="tutorial-descripcion" class="tutorial-descripcion"></p>
+    <div class="tutorial-progreso" aria-hidden="true">
+      <span class="tutorial-punto"></span>
+      <span class="tutorial-punto"></span>
+      <span class="tutorial-punto"></span>
+      <span class="tutorial-punto"></span>
+    </div>
+    <p id="tutorial-anuncio" class="solo-lectores" aria-live="polite"></p>
+    <p id="tutorial-indicacion" class="tutorial-indicacion" hidden>Deslizá para empezar a comprar</p>
+  </div>
+</dialog>
 
 <script src="js/app.js"></script>
 </body>
