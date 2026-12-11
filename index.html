@@ -49,7 +49,7 @@
   <input
     type="text"
     id="nombreCliente"
-    placeholder="Tu nombre"
+    placeholder="Nombre"
     required
   >
 
@@ -65,10 +65,19 @@
     </label>
   </fieldset>
 
-  <p id="infoTransferencia" class="info-pago" hidden>
-Confirmado tu pedido, te enviamos los datos para transferir. Pagá y mandanos el comprobante, pero esperá a que te confirmemos que el dinero ingresó antes de pasar a retirar.  </p>
+  <div id="infoTransferencia" class="info-pago" hidden>
+    <p><strong>Importante:</strong> No transfieras todavía. Primero enviá el pedido y esperá a que KOA confirme el stock.</p>
+    <div class="dato-alias">
+      <span>Alias:</span>
+      <strong id="alias-bancario">NACHOFF.MP</strong>
+      <button type="button" class="boton-copiar" onclick="copiarAlias()">Copiar</button>
+    </div>
+    <p class="titular-alias">Titular: Alvarez Kevin Ariel</p>
+    <p>Cuando el pedido pase a <strong>Pendiente de pago</strong>, transferí el importe confirmado y enviá el comprobante por WhatsApp.</p>
+    <p id="estado-copia-alias" class="estado-copia-alias" role="status" aria-live="polite"></p>
+  </div>
   <p id="infoEfectivo" class="info-pago" hidden>
-    Podés abonar en efectivo al retirar tu pedido. Te recomendamos traer el importe justo.
+    Te recomendamos traer el importe justo. De lo contrario, avisanos por WhatsApp.
   </p>
 
   <div class="opciones-entrega">
@@ -95,7 +104,7 @@ Confirmado tu pedido, te enviamos los datos para transferir. Pagá y mandanos el
   </div>
 
   <p class="aviso-checkout">
-   Tu pedido se envía por WhatsApp. Esperá nuestra confirmación de stock y precio antes de pagar o pasar a retirar.
+   Al finalizar se abrirá WhatsApp con el pedido listo para enviar. KOA responderá con el stock, el precio y el siguiente paso.
   </p>
 </div>
 
@@ -146,20 +155,21 @@ Confirmado tu pedido, te enviamos los datos para transferir. Pagá y mandanos el
         <button class="boton-tutorial-menu" type="button" onclick="abrirTutorialManualmente()">¿Cómo comprar?</button>
       </h3>
       <ol class="pasos-compra">
-        <li><strong>Armá tu carrito:</strong> Agregá los productos que necesites a tu pedido.</li>
-        <li><strong>Esperá la confirmación:</strong> Revisaremos el stock y te notificaremos para que puedas realizar el pago.</li>
-        <li><strong>Realizá el pago:</strong> Si elegiste transferencia, KOA te enviará los datos después de confirmar disponibilidad y precio. Enviá el comprobante y esperá la verificación manual del pago. Si elegiste efectivo, aboná al retirar.</li>
-        <li><strong>Retirá tu compra:</strong> Esperá el aviso de KOA antes de acercarte a retirar.</li>
+        <li><strong>1. Armá el pedido:</strong> elegí los productos, las cantidades y completá tus datos.</li>
+        <li><strong>2. Enviá el pedido:</strong> tocá “Finalizar pedido” y enviá el mensaje generado por WhatsApp.</li>
+        <li><strong>3. Esperá la confirmación:</strong> KOA revisará el stock y el precio antes de indicarte cómo pagar.</li>
+        <li><strong>4. Pagá si corresponde:</strong> con transferencia, hacelo únicamente cuando el pedido esté “Pendiente de pago”. Con efectivo, pagá al retirar.</li>
+        <li><strong>5. Retirá:</strong> esperá el aviso “Listo para retirar” antes de pasar por el local.</li>
       </ol>
     </section>
 
     <section class="seccion-informativa" aria-labelledby="titulo-estados">
       <h3 id="titulo-estados">Estados del pedido</h3>
       <ul class="estados-pedido">
-        <li>Pedido recibido</li>
-        <li>En preparación</li>
-        <li>Pendiente de pago</li>
-        <li>Listo para retirar</li>
+        <li><strong>Pedido confirmado</strong><br>Los productos están disponibles y el stock reservado.</li>
+        <li><strong>Pedido en preparación</strong><br>Comenzamos a preparar tu pedido.</li>
+        <li><strong>Pendiente de pago</strong><br>Estamos esperando la confirmación de tu transferencia.</li>
+        <li><strong>Pedido listo para retirar</strong><br>Tu pedido ya está preparado.</li>
       </ul>
     </section>
 
