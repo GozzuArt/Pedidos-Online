@@ -110,6 +110,16 @@ let productos = [
       { id: "manaos-pomelo", sabor: "Pomelo", imagen: "img/manaos-pomelo.jpg", stock: 0, precio: 2000 }
     ]
   },
+{
+    nombre: "ACUARIUS",
+    precio: 3200,
+    categoria: "Bebidas",
+    descripcion: "Agua Saborisada",
+    variantes: [
+      { id: "acuarius-pera", sabor: "Pera", imagen: "img/acuarius-pera.jpg", stock: 0, precio: 3200 },
+    ]
+  },
+
   {
     nombre: "MILLER",
     precio: 4000,
@@ -128,6 +138,17 @@ let productos = [
       { id: "brahama", sabor: "Original", imagen: "img/brahma.jpg", stock: 0, precio: 3500 }
     ]
   },
+
+  {
+    nombre: "MONSTER",
+    precio: 3400,
+    categoria: "Bebidas",
+    descripcion: "Bebida energizante",
+    variantes: [
+      { id: "monster-negra", sabor: "Negra", imagen: "img/monster-negra.jpg", stock: 0, precio: 3400 }
+    ]
+  },
+
   {
     nombre: "TERMIDOR",
     precio: 1900,
@@ -158,25 +179,25 @@ const TARJETAS_TUTORIAL = [
     imagen: "img/tarjeta 1.jfif",
     alt: "Ilustración de una persona explorando productos en su celular",
     titulo: "¡Elegí tus favoritos!",
-    descripcion: "Explorá el catálogo, descubrí todo lo que tenemos y agregá tus productos al carrito."
+    descripcion: "Agregá al pedido los productos y las cantidades que necesites."
   },
   {
     imagen: "img/tarjeta 2.jfif",
     alt: "Ilustración de un carrito con productos seleccionados",
-    titulo: "¡Tu pedido, a tu manera!",
-    descripcion: "Revisá los productos, modificá las cantidades y comprobá el total antes de continuar."
+    titulo: "¡Revisá tu pedido!",
+    descripcion: "Comprobá los productos, las cantidades y el total antes de finalizar."
   },
   {
     imagen: "img/tarjeta 3.jfif",
     alt: "Ilustración de opciones de pago",
-    titulo: "¡Vos elegís cómo pagar!",
-    descripcion: "Elegí transferencia bancaria o efectivo al retirar. ¡La opción que te quede más cómoda!"
+    titulo: "Elegí cómo pagar",
+    descripcion: "Transferencia bancaria o efectivo al retirar. Primero enviá el pedido y esperá la confirmación."
   },
   {
     imagen: "img/tarjeta 4.jfif",
     alt: "Ilustración de una persona retirando su pedido",
-    titulo: "¡Y listo! Vení a retirar.",
-    descripcion: "Enviá tu pedido por WhatsApp. Lo confirmamos, lo preparamos y te avisamos cuando esté listo."
+    titulo: "Esperá el aviso para retirar",
+    descripcion: "KOA confirmará el pedido y te avisará cuando esté listo para retirar."
   }
 ];
 let indiceTarjetaTutorial = 0;
@@ -331,6 +352,30 @@ function actualizarInfoPago() {
   const medioPago = document.querySelector('input[name="medioPago"]:checked');
   document.getElementById("infoTransferencia").hidden = medioPago?.value !== "transferencia";
   document.getElementById("infoEfectivo").hidden = medioPago?.value !== "efectivo";
+}
+
+async function copiarAlias() {
+  const alias = document.getElementById("alias-bancario").textContent.trim();
+  const estado = document.getElementById("estado-copia-alias");
+
+  try {
+    await navigator.clipboard.writeText(alias);
+  } catch (error) {
+    const inputTemporal = document.createElement("textarea");
+    inputTemporal.value = alias;
+    inputTemporal.setAttribute("readonly", "");
+    inputTemporal.style.position = "fixed";
+    inputTemporal.style.opacity = "0";
+    document.body.appendChild(inputTemporal);
+    inputTemporal.select();
+    document.execCommand("copy");
+    inputTemporal.remove();
+  }
+
+  estado.textContent = "Alias copiado";
+  window.setTimeout(() => {
+    estado.textContent = "";
+  }, 2500);
 }
 
 function alternarMenu(abierto) {
@@ -492,17 +537,17 @@ function agregarAlCarrito(index) {
   const variante = producto.variantes[varianteIndex];
 
   if (estadoStock !== "cargado") {
-    alert('No se pudo verificar la disponibilidad. Intentá nuevamente en unos momentos.');
+    alert('Todavía no se pudo confirmar el stock. Volvé a intentar en unos momentos.');
     return;
   }
 
   if (!precioValido(variante.precio)) {
-    alert('Este producto no tiene un precio válido y no se puede agregar al pedido.');
+    alert('Este producto no tiene un precio confirmado y no puede agregarse al pedido.');
     return;
   }
 
   if (variante.stock <= 0) {
-    alert('Producto sin stock');
+    alert('Este producto no está disponible en este momento.');
     return;
   }
 
@@ -510,7 +555,7 @@ function agregarAlCarrito(index) {
 
   if (itemExistente) {
     if (itemExistente.cantidad >= variante.stock) {
-      alert('No hay más unidades disponibles');
+      alert('Ya agregaste todas las unidades disponibles.');
       return;
     }
     itemExistente.cantidad += 1;
@@ -544,7 +589,7 @@ function aumentarCantidad(index) {
   if (!varianteEncontrada) return;
 
   if (item.cantidad >= varianteEncontrada.stock) {
-    alert('No hay más stock disponible');
+    alert('No hay más unidades disponibles de este producto.');
     return;
   }
 
@@ -647,14 +692,14 @@ async function cargarStock() {
     });
 
     estadoStock = "cargado";
-    estadoStockElemento.textContent = "Disponibilidad consultada. KOA confirmará el stock antes de aceptar el pedido.";
+    estadoStockElemento.textContent = "Stock consultado. KOA confirmará la disponibilidad antes de aprobar el pedido.";
     mostrarProductos();
     actualizarCarrito();
     return true;
   } catch (error) {
     console.error('Error al cargar stock:', error);
     estadoStock = "error";
-    estadoStockElemento.textContent = "No se pudo verificar la disponibilidad. No agregues productos ni envíes el pedido hasta volver a intentarlo.";
+    estadoStockElemento.textContent = "No se pudo consultar el stock. Intentá finalizar el pedido nuevamente.";
     mostrarProductos();
     actualizarCarrito();
     return false;
@@ -665,7 +710,7 @@ async function finalizarPedido() {
   if (finalizandoPedido) return;
 
   if (carrito.length === 0) {
-    alert('El carrito está vacío');
+    alert('Agregá al menos un producto al carrito antes de finalizar.');
     return;
   }
 
@@ -674,18 +719,18 @@ async function finalizarPedido() {
   const direccionInput = document.getElementById('direccionCliente');
 
   if (!nombre) {
-    alert('Por favor, ingresá tu nombre');
+    alert('Completá tu nombre y apellido.');
     return;
   }
 
   if (!tipoEntrega) {
-    alert('Seleccioná una opción de entrega');
+    alert('Seleccioná cómo querés recibir el pedido: retiro en local.');
     return;
   }
 
   const medioPago = document.querySelector('input[name="medioPago"]:checked');
   if (!medioPago) {
-    alert('Seleccioná un medio de pago');
+    alert('Seleccioná una opción de pago.');
     return;
   }
 
@@ -699,14 +744,14 @@ async function finalizarPedido() {
 
   const ventanaWhatsApp = window.open('about:blank', '_blank');
   if (!ventanaWhatsApp) {
-    alert('Permití las ventanas emergentes para continuar a WhatsApp.');
+    alert('Permití las ventanas emergentes para abrir WhatsApp.');
     return;
   }
 
   const botonFinalizar = document.querySelector('.btn-principal');
   finalizandoPedido = true;
   botonFinalizar.disabled = true;
-  botonFinalizar.textContent = 'Verificando pedido...';
+  botonFinalizar.textContent = 'Consultando disponibilidad...';
   let whatsappAbierto = false;
 
   try {
@@ -715,7 +760,7 @@ async function finalizarPedido() {
     );
 
     if (!await cargarStock()) {
-      alert('No se pudo verificar la disponibilidad. No se abrió WhatsApp; intentá nuevamente más tarde.');
+      alert('No se pudo consultar el stock. El pedido no se abrió en WhatsApp.');
       return;
     }
 
@@ -732,12 +777,12 @@ async function finalizarPedido() {
         .find(productoVariante => productoVariante.id === item.id);
 
       if (!variante || !precioValido(variante.precio)) {
-        alert('No se pudo verificar un precio válido para uno de los productos. No se abrió WhatsApp.');
+        alert('Uno de los productos no tiene precio confirmado. No se abrió WhatsApp.');
         return;
       }
 
       if (variante.stock < item.cantidad) {
-        alert(`No hay stock suficiente de ${item.nombre}. Revisá el carrito antes de continuar.`);
+        alert(`No hay suficientes unidades de ${item.nombre}. Ajustá la cantidad antes de continuar.`);
         return;
       }
 
@@ -750,7 +795,7 @@ async function finalizarPedido() {
     if (cambioPrecio) {
       guardarCarrito();
       actualizarCarrito();
-      alert('Se actualizaron uno o más precios según la consulta más reciente. Revisá el carrito y volvé a finalizar el pedido si estás de acuerdo.');
+      alert('Los precios fueron actualizados. Revisá el nuevo total y finalizá el pedido nuevamente.');
       return;
     }
 
@@ -766,14 +811,23 @@ async function finalizarPedido() {
       : 'Efectivo al retirar';
     const lineasMensaje = [
       '🛒 *Solicitud de pedido Köa*',
+      'Estado inicial: Pedido recibido',
       '',
       ...lineasProductos,
       '',
-      `Total estimado: $${total}`,
+      `*Total estimado:* $${total}`,
+      '',
+      '*Datos del pedido*',
       `Nombre: ${nombre}`,
       `Medio de pago: ${nombrePago}`,
-      `Retiro: ${metodo === 'delivery' ? 'Delivery' : 'Retiro en local'}`,
-      'Pedido sujeto a confirmación de disponibilidad y precios por KOA.'
+      `Forma de entrega: Retiro en local`,
+      '',
+      '*Siguiente paso:*',
+      'Esperá la confirmación de stock y precio.',
+      medioPago.value === 'transferencia'
+        ? 'No transfieras hasta recibir el estado “Pendiente de pago”.'
+        : 'Al confirmar el pedido, aboná en efectivo al retirar.',
+      ''
     ];
 
     if (metodo === 'delivery') {
