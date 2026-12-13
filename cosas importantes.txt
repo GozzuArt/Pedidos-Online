@@ -1,0 +1,49 @@
+Inicio de sesion (Registar clientes para acumular sus comprar y que puedan canjear productos con puntos)
+Estados del pedido: Orden Recibida,Preparando el pedido,Esperando el pago,Listo para retirar.
+Como funcniona?
+Agrega lo que necesites, espera la confirmacion para abonar y pasa a buscar tu pedido en cuanto esté listo (Agregar el alias para copiar)
+
+
+1. Estados del pedido
+
+• Pedido recibido (En lugar de "Orden Recibida", ya que "Pedido" suena más natural en español).
+• En preparación (Suena más profesional que "Preparando el pedido").
+• Pendiente de pago (En lugar de "Esperando el pago", genera una mayor sensación de formalidad).
+• Listo para retirar (Se mantiene igual porque es súper claro y directo).
+
+
+2. ¿Cómo funciona? (Actualizado)
+
+¿Cómo comprar?
+1. Armá tu carrito: Agregá los productos que necesites a tu pedido.
+2. Esperá la confirmación: Revisaremos el stock y te notificaremos para que puedas realizar el pago.
+3. Aboná y enviá el comprobante: Copiá nuestro alias, realizá la transferencia y envianos el comprobante de pago.
+4. Retirá tu compra: Una vez verificado el pago, te avisaremos en cuanto tu pedido esté listo para que pases a buscarlo.
+
+3. Mensaje de confirmación y pago (Texto de ayuda)
+
+En la pantalla donde el usuario ve el alias para pagar, podés sumar este recordatorio directo:
+Información de pago
+Realizá tu transferencia utilizando nuestro alias. Recordá enviar el comprobante de pago por [WhatsApp / la Web] para que podamos procesar tu pedido.
+• Alias: TU.ALIAS.AQUÍ 📋 [Hacé clic para copiar]
+
+
+quisiera agregar esto. Primero un apartado (en menu hamburguesa) a mi derecha que tenga la funcion de ¿Como funciona? ahi detallar:
+
+-¿Cómo comprar?
+1. Armá tu carrito: Agregá los productos que necesites a tu pedido.
+2. Esperá la confirmación: Revisaremos el stock y te notificaremos para que puedas realizar el pago.
+3. Aboná y enviá el comprobante: Copiá nuestro alias, realizá la transferencia y envianos el comprobante de pago.
+4. Retirá tu compra: Una vez verificado el pago, te avisaremos en cuanto tu pedido esté listo para que pases a buscarlo.
+
+-Estados del pedido
+
+• Pedido recibido (En lugar de "Orden Recibida", ya que "Pedido" suena más natural en español).
+• En preparación (Suena más profesional que "Preparando el pedido").
+• Pendiente de pago (En lugar de "Esperando el pago", genera una mayor sensación de formalidad).
+• Listo para retirar (Se mantiene igual porque es súper claro y directo).
+
+📢 Información importante para tu pago:
+Tu pedido ya ingresó al sistema. Para asegurarnos de tener todos tus productos disponibles, esperá a que el estado cambie a "Pendiente de pago" antes de transferir.
+❌ No abones los $700 hasta recibir nuestra confirmación.
+
