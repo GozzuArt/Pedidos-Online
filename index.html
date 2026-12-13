@@ -34,14 +34,18 @@
   </header>
 
   <!-- CATEGORÍAS -->
-  <div class="categorias">
-    <button onclick="cambiarCategoria('Helados')">🍦</button>
-    <button onclick="cambiarCategoria('Bebidas')">🥤</button>
-    <button onclick="cambiarCategoria('Almacen')">🛒</button>
+  <div class="categorias" id="seccion-categorias" aria-label="Categorías">
+    <button type="button" class="categoria-opcion activa" data-categoria="Todos" aria-label="Todos los productos" aria-pressed="true" onclick="cambiarCategoria('Todos')"><span aria-hidden="true">✦</span></button>
+    <button type="button" class="categoria-opcion" data-categoria="Helados" aria-label="Helados" aria-pressed="false" onclick="cambiarCategoria('Helados')"><span aria-hidden="true">🍦</span></button>
+    <button type="button" class="categoria-opcion" data-categoria="Bebidas" aria-label="Bebidas" aria-pressed="false" onclick="cambiarCategoria('Bebidas')"><span aria-hidden="true">🥤</span></button>
+    <button type="button" class="categoria-opcion" data-categoria="Almacen" aria-label="Almacén" aria-pressed="false" onclick="cambiarCategoria('Almacen')"><span aria-hidden="true">🛒</span></button>
   </div>
 
   <!-- PRODUCTOS -->
   <div id="pantalla-productos">
+    <label class="solo-lectores" for="busqueda-productos">Buscar productos</label>
+    <input id="busqueda-productos" class="busqueda-productos" type="search" placeholder="Buscar en todo el catálogo..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search">
+    <p id="estado-busqueda" class="estado-busqueda" aria-live="polite" hidden></p>
     <div id="productos"></div>
   </div>
 
@@ -109,27 +113,54 @@
 </div>
 
   <!-- CARRITO -->
-  <div id="pantalla-carrito">
-    <h2>🛒 Pedido</h2>
-
-    <button class="btn-secundario" onclick="vaciarCarrito()">Vaciar</button>
-
-    <ul id="carrito"></ul>
-
-    <p id="carrito-vacio"></p>
-
-    <h3 id="total">Total: $0</h3>
-
-    <button class="btn-principal" onclick="finalizarPedido()">
-
-      
-      Finalizar pedido
-    </button>
-    <p id="estado-stock" class="estado-stock" role="status" aria-live="polite">
-      Consultando disponibilidad...
-    </p>
+  <div id="pantalla-carrito" class="carrito-modal" hidden>
+    <button class="carrito-fondo" type="button" aria-label="Cerrar carrito" onclick="cerrarCarrito()"></button>
+    <section class="carrito-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito" tabindex="-1">
+      <header class="carrito-encabezado">
+        <h2 id="titulo-carrito"><span aria-hidden="true">🛒</span> Mi pedido</h2>
+        <div class="carrito-acciones">
+          <button class="btn-vaciar" type="button" onclick="vaciarCarrito()">Vaciar</button>
+          <button class="cerrar-carrito" type="button" aria-label="Cerrar carrito" onclick="cerrarCarrito()">×</button>
+        </div>
+      </header>
+      <div class="carrito-contenido">
+        <ul id="carrito" aria-live="polite"></ul>
+        <div id="carrito-vacio" class="carrito-vacio"></div>
+      </div>
+      <footer class="carrito-pie">
+        <h3 id="total">Total: $0</h3>
+        <button class="btn-principal" onclick="finalizarPedido()">Finalizar pedido</button>
+        <p id="estado-stock" class="estado-stock" role="status" aria-live="polite">
+          Consultando disponibilidad...
+        </p>
+      </footer>
+    </section>
   </div>
 </div>
+
+<aside id="resumen-carrito" class="resumen-carrito" aria-live="polite" hidden>
+  <div class="resumen-datos">
+    <span id="resumen-cantidad"></span>
+    <strong id="resumen-total"></strong>
+  </div>
+  <button type="button" onclick="abrirCarrito()">Ver carrito</button>
+</aside>
+
+<nav class="navegacion-inferior" aria-label="Navegación principal">
+  <button type="button" class="nav-opcion activo" data-seccion="inicio" aria-label="Inicio" aria-current="page" onclick="navegarA('inicio')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span>
+  </button>
+  <button type="button" class="nav-opcion" data-seccion="categorias" aria-label="Categorías" onclick="navegarA('categorias')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 5 9 5 9-5"/></svg><span>Categorías</span>
+  </button>
+  <button type="button" class="nav-opcion" data-seccion="buscar" aria-label="Buscar" onclick="navegarA('buscar')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></svg><span>Buscar</span>
+  </button>
+  <button type="button" class="nav-opcion nav-carrito" data-seccion="carrito" aria-label="Carrito" onclick="navegarA('carrito')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+    <span>Carrito</span><span id="insignia-carrito" class="insignia-carrito" hidden></span>
+  </button>
+</nav>
 
 <div id="fondo-menu" class="fondo-menu" hidden>
   <aside
