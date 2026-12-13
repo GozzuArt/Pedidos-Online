@@ -170,7 +170,7 @@ let productos = [
 ];
 
 let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
-let categoriaActual = "Helados";
+let categoriaActual = "Todos";
 let estadoStock = "cargando";
 let finalizandoPedido = false;
 const CLAVE_TUTORIAL_COMPLETADO = "koa_tutorial_v1_completed";
@@ -413,18 +413,42 @@ function mostrarProductos() {
   const contenedor = document.getElementById("productos");
   contenedor.innerHTML = "";
 
-  const filtrados = productos.filter(p => p.categoria === categoriaActual);
+  const campoBusqueda = document.getElementById("busqueda-productos");
+  const busqueda = normalizarTexto(campoBusqueda.value.trim());
+  const filtrados = obtenerProductosVisibles();
+  const estadoBusqueda = document.getElementById("estado-busqueda");
+
+  estadoBusqueda.hidden = !busqueda;
+  estadoBusqueda.textContent = busqueda
+    ? `${filtrados.length} ${filtrados.length === 1 ? "resultado" : "resultados"} en todo el catálogo`
+    : "";
 
   filtrados.forEach((producto, index) => {
     const varianteActual = producto.variantes[0];
+    const nombreCategoria = producto.categoria === "Almacen" ? "Almacén" : producto.categoria;
 
     const div = document.createElement("div");
     div.className = "producto";
+    const puntosPaginacion = producto.variantes.length > 1
+      ? producto.variantes.map((variante, varianteIndex) => `
+        <button
+          type="button"
+          class="punto-variante${varianteIndex === 0 ? " activo" : ""}"
+          aria-label="Ver ${variante.sabor}"
+          aria-pressed="${varianteIndex === 0}"
+          onclick="seleccionarVariante(${index}, ${varianteIndex})"
+        ></button>
+      `).join("")
+      : "";
 
     div.innerHTML = `
       <div class="carousel ${producto.variantes.length > 1 ? 'tiene-variantes' : ''}" id="carousel-${index}" data-variante="0">
         <img src="${varianteActual.imagen}" class="img-producto" alt="${producto.nombre} - ${varianteActual.sabor}" draggable="false">
       </div>
+      <div class="paginacion-variantes" ${producto.variantes.length > 1 ? 'role="group" aria-label="Presentaciones disponibles"' : 'aria-hidden="true"'}>
+        ${puntosPaginacion}
+      </div>
+      ${busqueda ? `<p class="categoria-producto">${nombreCategoria}</p>` : ""}
       <h3>${producto.nombre}</h3>
       <p class="sabor-actual" id="sabor-${index}">${varianteActual.sabor}</p>
       <p class="descripcion">${producto.descripcion}</p>
@@ -443,6 +467,37 @@ function mostrarProductos() {
     contenedor.appendChild(div);
     inicializarSwipe(index, producto);
   });
+
+  if (filtrados.length === 0) {
+    contenedor.innerHTML = `<p class="sin-resultados">${busqueda ? "No encontramos productos con esa búsqueda." : "No hay productos para mostrar en esta categoría."}</p>`;
+  }
+}
+
+function normalizarTexto(texto) {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase();
+}
+
+function obtenerProductosVisibles() {
+  const campoBusqueda = document.getElementById("busqueda-productos");
+  const busqueda = normalizarTexto(campoBusqueda.value.trim());
+
+  if (busqueda) {
+    return productos.filter(producto =>
+      normalizarTexto([
+        producto.nombre,
+        producto.categoria,
+        producto.descripcion,
+        ...producto.variantes.map(variante => variante.sabor)
+      ].join(" ")).includes(busqueda)
+    );
+  }
+
+  return categoriaActual === "Todos"
+    ? productos
+    : productos.filter(producto => producto.categoria === categoriaActual);
 }
 
 function inicializarSwipe(index, producto) {
@@ -499,6 +554,11 @@ function actualizarVariante(index, producto, varianteIndex) {
   const imagen = carousel.querySelector('img');
   imagen.src = variante.imagen;
   imagen.alt = `${producto.nombre} - ${variante.sabor}`;
+  carousel.parentElement.querySelectorAll(".punto-variante").forEach((punto, puntoIndex) => {
+    const activo = puntoIndex === varianteIndex;
+    punto.classList.toggle("activo", activo);
+    punto.setAttribute("aria-pressed", String(activo));
+  });
 
   document.getElementById(`sabor-${index}`).textContent = variante.sabor;
   document.getElementById(`precio-${index}`).textContent = precioValido(variante.precio)
@@ -523,13 +583,103 @@ function actualizarVariante(index, producto, varianteIndex) {
   boton.className = puedeAgregar(variante) ? '' : 'btn-agotado';
 }
 
+function seleccionarVariante(index, varianteIndex) {
+  const producto = obtenerProductosVisibles()[index];
+  if (producto) actualizarVariante(index, producto, varianteIndex);
+}
+
 function cambiarCategoria(categoria) {
   categoriaActual = categoria;
+  document.getElementById("busqueda-productos").value = "";
+  document.querySelectorAll(".categoria-opcion").forEach(opcion => {
+    const seleccionada = opcion.dataset.categoria === categoria;
+    opcion.classList.toggle("activa", seleccionada);
+    opcion.setAttribute("aria-pressed", String(seleccionada));
+  });
   mostrarProductos();
 }
 
+function navegarA(seccion) {
+  if (seccion === "carrito") {
+    abrirCarrito();
+    return;
+  }
+
+  document.querySelectorAll(".nav-opcion").forEach(opcion => {
+    const seleccionada = opcion.dataset.seccion === seccion;
+    opcion.classList.toggle("activo", seleccionada);
+    if (seleccionada) {
+      opcion.setAttribute("aria-current", "page");
+    } else {
+      opcion.removeAttribute("aria-current");
+    }
+  });
+
+  if (seccion === "inicio") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (seccion === "categorias") {
+    document.getElementById("seccion-categorias").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (seccion === "buscar") {
+    const busqueda = document.getElementById("busqueda-productos");
+    busqueda.scrollIntoView({ behavior: "smooth", block: "center" });
+    busqueda.focus({ preventScroll: true });
+  }
+}
+
+let elementoEnfoqueCarrito = null;
+let seccionAnteriorCarrito = "inicio";
+let temporizadorCierreCarrito = null;
+
+function abrirCarrito() {
+  const modal = document.getElementById("pantalla-carrito");
+  if (!modal.hidden) {
+    window.clearTimeout(temporizadorCierreCarrito);
+    modal.classList.remove("cerrando");
+    registrarHistorialCarrito();
+    return;
+  }
+
+  elementoEnfoqueCarrito = document.activeElement;
+  const opcionActiva = document.querySelector(".nav-opcion.activo");
+  seccionAnteriorCarrito = opcionActiva?.dataset.seccion || "inicio";
+  window.clearTimeout(temporizadorCierreCarrito);
+  modal.hidden = false;
+  modal.classList.remove("cerrando");
+  document.body.classList.add("carrito-abierto");
+  registrarHistorialCarrito();
+  navegarA("carrito");
+  modal.querySelector(".cerrar-carrito").focus();
+}
+
+let carritoHistorialActivo = false;
+
+function registrarHistorialCarrito() {
+  if (carritoHistorialActivo) return;
+  window.history.pushState({ koaCarritoAbierto: true }, "", window.location.href);
+  carritoHistorialActivo = true;
+}
+
+function cerrarCarrito(actualizarHistorial = true) {
+  const modal = document.getElementById("pantalla-carrito");
+  if (modal.hidden || modal.classList.contains("cerrando")) return;
+
+  if (actualizarHistorial && carritoHistorialActivo) {
+    carritoHistorialActivo = false;
+    window.history.back();
+  }
+  modal.classList.add("cerrando");
+  temporizadorCierreCarrito = window.setTimeout(() => {
+    modal.hidden = true;
+    modal.classList.remove("cerrando");
+    document.body.classList.remove("carrito-abierto");
+    carritoHistorialActivo = false;
+    navegarA(seccionAnteriorCarrito === "carrito" ? "inicio" : seccionAnteriorCarrito);
+    if (elementoEnfoqueCarrito?.isConnected) elementoEnfoqueCarrito.focus();
+  }, 200);
+}
+
 function agregarAlCarrito(index) {
-  const filtrados = productos.filter(p => p.categoria === categoriaActual);
+  const filtrados = obtenerProductosVisibles();
   const producto = filtrados[index];
 
   const carousel = document.getElementById(`carousel-${index}`);
@@ -610,6 +760,9 @@ function disminuirCantidad(index) {
 }
 
 function vaciarCarrito() {
+  if (carrito.length === 0) return;
+  if (!window.confirm('¿Querés vaciar todos los productos del carrito?')) return;
+
   carrito = [];
   guardarCarrito();
   actualizarCarrito();
@@ -622,31 +775,57 @@ function guardarCarrito() {
 function actualizarCarrito() {
   const lista = document.getElementById('carrito');
   const mensajeVacio = document.getElementById('carrito-vacio');
+  const resumen = document.getElementById('resumen-carrito');
+  const cantidadTotal = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+  const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
 
   lista.innerHTML = '';
-  mensajeVacio.textContent = carrito.length === 0 ? 'Tu carrito está vacío' : '';
-
-  let total = 0;
+  const vacio = carrito.length === 0;
+  mensajeVacio.innerHTML = vacio
+    ? '<span aria-hidden="true">🛍️</span><strong>Tu carrito está vacío</strong><span>Explorá el catálogo y agregá tus favoritos.</span><button type="button" onclick="cerrarCarrito()">Volver a comprar</button>'
+    : '';
+  mensajeVacio.hidden = !vacio;
+  document.querySelector(".carrito-acciones .btn-vaciar").disabled = vacio;
+  document.querySelector(".carrito-pie .btn-principal").disabled = vacio;
 
   carrito.forEach((item, index) => {
     const li = document.createElement('li');
+    const variante = productos
+      .flatMap(producto => producto.variantes)
+      .find(productoVariante => productoVariante.id === item.id);
+    const imagen = variante?.imagen || "img/tarjeta 2.jfif";
 
     li.innerHTML = `
-      ${item.nombre} ${item.sabor ? `(${item.sabor})` : ''}
-      <br>
-      Cantidad:
-      <button onclick="disminuirCantidad(${index})">➖</button>
-      ${item.cantidad}
-      <button onclick="aumentarCantidad(${index})">➕</button>
-      <br>
-      Subtotal: $${item.precio * item.cantidad}
+      <img class="imagen-carrito" src="${imagen}" alt="" loading="lazy">
+      <div class="detalle-carrito">
+        <strong>${item.nombre}</strong>
+        ${item.sabor ? `<span class="sabor-carrito">${item.sabor}</span>` : ''}
+        <span class="precio-carrito">$${item.precio}</span>
+        <div class="control-cantidad" aria-label="Cantidad de ${item.nombre}">
+          <button type="button" aria-label="Disminuir cantidad" onclick="disminuirCantidad(${index})">−</button>
+          <span>${item.cantidad}</span>
+          <button type="button" aria-label="Aumentar cantidad" onclick="aumentarCantidad(${index})">+</button>
+        </div>
+      </div>
+      <strong class="subtotal-carrito">$${item.precio * item.cantidad}</strong>
     `;
 
+    li.className = 'item-carrito';
     lista.appendChild(li);
-    total += item.precio * item.cantidad;
   });
 
   document.getElementById('total').textContent = `Total: $${total}`;
+  document.getElementById('resumen-cantidad').textContent =
+    `${cantidadTotal} ${cantidadTotal === 1 ? 'producto' : 'productos'} en el carrito`;
+  document.getElementById('resumen-total').textContent = `Total: $${total}`;
+  resumen.hidden = vacio;
+  const insignia = document.getElementById("insignia-carrito");
+  insignia.textContent = cantidadTotal > 99 ? "99+" : String(cantidadTotal);
+  insignia.hidden = vacio;
+  document.querySelector(".nav-carrito").setAttribute(
+    "aria-label",
+    vacio ? "Carrito vacío" : `Carrito, ${cantidadTotal} ${cantidadTotal === 1 ? 'producto' : 'productos'}`
+  );
 }
 
 async function cargarStock() {
@@ -850,5 +1029,26 @@ async function finalizarPedido() {
   }
 }
 
+document.getElementById("busqueda-productos").addEventListener("input", mostrarProductos);
+document.getElementById("busqueda-productos").addEventListener("keydown", evento => {
+  if (evento.key === "Enter") {
+    evento.preventDefault();
+    evento.currentTarget.blur();
+  }
+});
+document.addEventListener("keydown", evento => {
+  if (evento.key === "Escape" && !document.getElementById("pantalla-carrito").hidden) {
+    cerrarCarrito();
+  }
+});
+window.addEventListener("popstate", () => {
+  const modal = document.getElementById("pantalla-carrito");
+  if (!modal.hidden && !modal.classList.contains("cerrando")) {
+    carritoHistorialActivo = false;
+    cerrarCarrito(false);
+  }
+});
+
+actualizarCarrito();
 cargarStock();
 inicializarTutorial();
