@@ -123,6 +123,30 @@ h2 {
   margin-bottom: 28px;
 }
 
+.boton-instalar {
+  width: 100%;
+  margin-bottom: 8px;
+  background: #fff;
+  border: 1px solid #e8d9dc;
+  color: #D9204C;
+  text-align: left;
+}
+
+.boton-instalar[hidden],
+.ayuda-instalacion[hidden] {
+  display: none;
+}
+
+.ayuda-instalacion {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff3e8;
+  color: #4a3530;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .seccion-informativa h3 {
   margin-bottom: 12px;
   color: #D9204C;
