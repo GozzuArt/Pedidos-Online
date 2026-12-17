@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "KOA",
+  "short_name": "KOA",
+  "description": "Pedí tus productos favoritos en KOA.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F7F5",
+  "theme_color": "#D9204C",
+  "icons": [
+    {
+      "src": "assets/koa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/koa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/koa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
