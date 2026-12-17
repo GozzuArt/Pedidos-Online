@@ -203,6 +203,66 @@ const TARJETAS_TUTORIAL = [
 let indiceTarjetaTutorial = 0;
 let elementoEnfoqueTutorial = null;
 let inicioDeslizamientoTutorial = null;
+let eventoInstalacionPendiente = null;
+
+function aplicacionInstalada() {
+  const modoStandalone = window.matchMedia
+    ? window.matchMedia("(display-mode: standalone)").matches
+    : false;
+  return modoStandalone || navigator.standalone === true;
+}
+
+function actualizarBotonInstalacion() {
+  document.getElementById("boton-instalar").hidden = aplicacionInstalada();
+}
+
+function mostrarAyudaInstalacion() {
+  const ayuda = document.getElementById("ayuda-instalacion");
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  ayuda.textContent = esIOS
+    ? "En Safari o Chrome, tocá Compartir y elegí “Agregar a pantalla de inicio”."
+    : "En el menú del navegador, elegí “Instalar aplicación” o “Agregar a pantalla principal”.";
+  ayuda.hidden = false;
+}
+
+async function gestionarInstalacion() {
+  if (!eventoInstalacionPendiente) {
+    mostrarAyudaInstalacion();
+    return;
+  }
+
+  const evento = eventoInstalacionPendiente;
+  eventoInstalacionPendiente = null;
+  try {
+    await evento.prompt();
+    await evento.userChoice;
+  } catch (error) {
+    console.error("No se pudo iniciar la instalación de KOA:", error);
+    mostrarAyudaInstalacion();
+  }
+}
+
+window.addEventListener("beforeinstallprompt", evento => {
+  evento.preventDefault();
+  eventoInstalacionPendiente = evento;
+  document.getElementById("ayuda-instalacion").hidden = true;
+});
+
+window.addEventListener("appinstalled", () => {
+  eventoInstalacionPendiente = null;
+  document.getElementById("ayuda-instalacion").hidden = true;
+  actualizarBotonInstalacion();
+});
+
+actualizarBotonInstalacion();
+const consultaModoInstalado = window.matchMedia?.("(display-mode: standalone)");
+if (consultaModoInstalado?.addEventListener) {
+  consultaModoInstalado.addEventListener("change", actualizarBotonInstalacion);
+} else {
+  consultaModoInstalado?.addListener?.(actualizarBotonInstalacion);
+}
 
 function mostrarTarjetaTutorial(direccion = 0) {
   const imagen = document.getElementById("tutorial-imagen");
@@ -678,6 +738,32 @@ function cerrarCarrito(actualizarHistorial = true) {
   }, 200);
 }
 
+function guiarAlCampo(elemento) {
+  const modal = document.getElementById("pantalla-carrito");
+  if (!modal.hidden) {
+    window.clearTimeout(temporizadorCierreCarrito);
+    if (carritoHistorialActivo) {
+      carritoHistorialActivo = false;
+      window.history.back();
+    }
+    modal.hidden = true;
+    modal.classList.remove("cerrando");
+    document.body.classList.remove("carrito-abierto");
+    carritoHistorialActivo = false;
+    navegarA(seccionAnteriorCarrito === "carrito" ? "inicio" : seccionAnteriorCarrito);
+  }
+
+  elemento.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (typeof elemento.focus === "function") {
+    elemento.focus({ preventScroll: true });
+  }
+}
+
+function avisarYGuiar(mensaje, elemento) {
+  alert(mensaje);
+  guiarAlCampo(elemento);
+}
+
 function agregarAlCarrito(index) {
   const filtrados = obtenerProductosVisibles();
   const producto = filtrados[index];
@@ -898,18 +984,24 @@ async function finalizarPedido() {
   const direccionInput = document.getElementById('direccionCliente');
 
   if (!nombre) {
-    alert('Completá tu nombre y apellido.');
+    avisarYGuiar('Completá tu nombre de Retiro.', document.getElementById('nombreCliente'));
     return;
   }
 
   if (!tipoEntrega) {
-    alert('Seleccioná cómo querés recibir el pedido: retiro en local.');
+    avisarYGuiar(
+      'Seleccioná cómo querés recibir el pedido: retiro en local.',
+      document.querySelector('input[name="tipoEntrega"]')
+    );
     return;
   }
 
   const medioPago = document.querySelector('input[name="medioPago"]:checked');
   if (!medioPago) {
-    alert('Seleccioná una opción de pago.');
+    avisarYGuiar(
+      'Seleccioná una opción de pago.',
+      document.querySelector('input[name="medioPago"]')
+    );
     return;
   }
 
@@ -917,7 +1009,7 @@ async function finalizarPedido() {
   const direccion = direccionInput.value.trim();
 
   if (metodo === 'delivery' && !direccion) {
-    alert('Por favor, ingresá la dirección de entrega');
+    avisarYGuiar('Por favor, ingresá la dirección de entrega.', direccionInput);
     return;
   }
 
@@ -1052,3 +1144,8 @@ window.addEventListener("popstate", () => {
 actualizarCarrito();
 cargarStock();
 inicializarTutorial();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js")
+    .catch(error => console.error("No se pudo registrar el Service Worker de KOA:", error));
+}
