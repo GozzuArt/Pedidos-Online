@@ -949,7 +949,7 @@ function finalizarPedido() {
   const direccionInput = document.getElementById('direccionCliente');
 
   if (!nombre) {
-    alert('Por favor, ingresá tu nombre');
+    alert('Por favor, ingresá tu nombre de retiro');
     return;
   }
 
