@@ -5,8 +5,15 @@
 
   <!-- CLAVE PARA CELULAR -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#D9204C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOA">
 
   <title>Köa Helados</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/koa-icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/koa-icon-192.png">
   <link rel="stylesheet" href="css/style.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,10 +57,14 @@
   </div>
 
   <div class="datos-cliente">
+    <label class="solo-lectores" for="nombreCliente">Nombre de retiro</label>
   <input
     type="text"
     id="nombreCliente"
-    placeholder="Nombre"
+    placeholder="Nombre de Retiro"
+    autocomplete="name"
+    autocapitalize="words"
+    enterkeyhint="done"
     required
   >
 
@@ -70,7 +81,7 @@
   </fieldset>
 
   <div id="infoTransferencia" class="info-pago" hidden>
-    <p><strong>Importante:</strong> No transfieras todavía. Primero enviá el pedido y esperá a que KOA confirme el stock.</p>
+    <p><strong>Importante:</strong> Copiá el alias, pero no realices la transferencia todavía. Enviá tu pedido y esperá la confirmación de KOA.</p>
     <div class="dato-alias">
       <span>Alias:</span>
       <strong id="alias-bancario">NACHOFF.MP</strong>
@@ -104,11 +115,13 @@
       type="text"
       id="direccionCliente"
       placeholder="Dirección de entrega"
+      autocomplete="street-address"
+      enterkeyhint="done"
     >
   </div>
 
   <p class="aviso-checkout">
-   Al finalizar se abrirá WhatsApp con el pedido listo para enviar. KOA responderá con el stock, el precio y el siguiente paso.
+   Al finalizar se abrirá WhatsApp con el pedido listo para enviar.
   </p>
 </div>
 
@@ -181,6 +194,12 @@
       >×</button>
     </div>
 
+    <section class="seccion-informativa" aria-labelledby="titulo-instalar">
+      <h3 id="titulo-instalar">KOA en tu dispositivo</h3>
+      <button id="boton-instalar" class="boton-instalar" type="button" onclick="gestionarInstalacion()">Instalar KOA</button>
+      <p id="ayuda-instalacion" class="ayuda-instalacion" role="status" aria-live="polite" hidden></p>
+    </section>
+
     <section class="seccion-informativa" aria-labelledby="titulo-comprar">
       <h3 id="titulo-comprar">
         <button class="boton-tutorial-menu" type="button" onclick="abrirTutorialManualmente()">¿Cómo comprar?</button>
@@ -188,7 +207,7 @@
       <ol class="pasos-compra">
         <li><strong>1. Armá el pedido:</strong> elegí los productos, las cantidades y completá tus datos.</li>
         <li><strong>2. Enviá el pedido:</strong> tocá “Finalizar pedido” y enviá el mensaje generado por WhatsApp.</li>
-        <li><strong>3. Esperá la confirmación:</strong> KOA revisará el stock y el precio antes de indicarte cómo pagar.</li>
+        <li><strong>3. Esperá la confirmación:</strong> KOA preparará tu pedido y procederán con el pago.</li>
         <li><strong>4. Pagá si corresponde:</strong> con transferencia, hacelo únicamente cuando el pedido esté “Pendiente de pago”. Con efectivo, pagá al retirar.</li>
         <li><strong>5. Retirá:</strong> esperá el aviso “Listo para retirar” antes de pasar por el local.</li>
       </ol>
