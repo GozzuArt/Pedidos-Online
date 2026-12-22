@@ -1,4 +1,7 @@
-const SHEET_CSV_URL = 'https://sheetdb.io/api/v1/bo51n4scc3xwn';
+const SHEET_CSV_URL = 'https://sheetdb.io/api/v1/nw9zad3dgeu8d';
+const CLAVE_CACHE_STOCK = "koa_stock_sheet_v1";
+const INTERVALO_CACHE_STOCK = 5 * 60 * 1000;
+const INTERVALO_REINTENTO_STOCK = 15000;
 
 let productos = [
   {
@@ -16,8 +19,8 @@ let productos = [
     categoria: "Helados",
     descripcion: "Cono clásico e irresistible",
     variantes: [
-      { id: "cono-eco-chocolate-negro", sabor: "Chocolate Negro", imagen: "img/cono-eco-chocolate-negro.jpg", stock: 0, precio: 1600 },
-      { id: "cono-eco-chocolate-blanco", sabor: "Chocolate Blanco", imagen: "img/cono-eco-chocolate-blanco.jpg", stock: 0, precio: 1600 }
+      { id: "cono-eco-chocolate-blanco", sabor: "Chocolate Blanco", imagen: "img/cono-eco-chocolate-blanco.jpg", stock: 0, precio: 1600 },
+      { id: "cono-eco-chocolate-negro", sabor: "Chocolate Negro", imagen: "img/cono-eco-chocolate-negro.jpg", stock: 0, precio: 1600 }
     ]
   },
   {
@@ -120,6 +123,26 @@ let productos = [
     ]
   },
 
+{
+    nombre: "Cepita",
+    precio: 2000,
+    categoria: "Bebidas",
+    descripcion: "Jugo de fruta",
+    variantes: [
+      { id: "cepita-naranja", sabor: "Naranja", imagen: "img/cepita-naranja.jpg", stock: 0, precio: 3200 },
+    ]
+  },
+
+  {
+    nombre: "Placer",
+    precio: 3200,
+    categoria: "Bebidas",
+    descripcion: "Agua Saborisada",
+    variantes: [
+      { id: "placer-manzana", sabor: "Manzana", imagen: "img/placer-manzana.jpg", stock: 0, precio: 3200 },
+    ]
+  },
+
   {
     nombre: "MILLER",
     precio: 4000,
@@ -148,7 +171,15 @@ let productos = [
       { id: "monster-negra", sabor: "Negra", imagen: "img/monster-negra.jpg", stock: 0, precio: 3400 }
     ]
   },
-
+ {
+    nombre: "SPEED",
+    precio: 3400,
+    categoria: "Bebidas",
+    descripcion: "Bebida energizante",
+    variantes: [
+      { id: "speed-250ml", sabor: "Original", imagen: "img/speed250.jpg", stock: 0, precio: 3400 }
+    ]
+  },
   {
     nombre: "TERMIDOR",
     precio: 1900,
@@ -158,6 +189,17 @@ let productos = [
       { id: "termidor", sabor: "Original", imagen: "img/termidor.jpg", stock: 0, precio: 1900 }
     ]
   },
+
+  {
+    nombre: "Federico de Alvear",
+    precio: 7800,
+    categoria: "Bebidas",
+    descripcion: "Vino espumante",
+    variantes: [
+      { id: "federico-de-alvear", sabor: "Original", imagen: "img/federico-de-alvear.jpg", stock: 0, precio: 1900 }
+    ]
+  },
+
   {
     nombre: "ALMACEN",
     precio: 0,
@@ -169,10 +211,122 @@ let productos = [
   }
 ];
 
+const CATEGORIAS_PROMO = [
+  { id: "cine", nombre: "Cine en casa", descripcion: "Una pausa dulce para disfrutar tu peli.", imagen: "img/cine.jpg" },
+  { id: "verano", nombre: "Verano", descripcion: "Algo fresco para los días de calor.", imagen: "img/verano.jpg" },
+  { id: "navidad", nombre: "Navidad", descripcion: "Combos para compartir en las fiestas.", imagen: "img/navidad.jpg" }
+];
+
+const BANNERS_PROMO = [
+  { categoria: "cine", titulo: "Plan de película", descripcion: "Combos para disfrutar en casa.", imagen: "img/banner cine.jpg" },
+  { categoria: "cine", titulo: "Una noche especial", descripcion: "Elegí algo rico para compartir.", imagen: "img/banner cine.jpg" },
+  { categoria: "cine", titulo: "Tu momento KOA", descripcion: "Encontrá tu próximo combo favorito.", imagen: "img/banner cine.jpg" },
+  { categoria: "verano", titulo: "Sabores para el verano", descripcion: "Opciones frescas para tus días de sol.", imagen: "img/banner verano.jpg" },
+  { categoria: "verano", titulo: "Hacé una pausa", descripcion: "Elegí tu combinación refrescante.", imagen: "img/banner verano.jpg" },
+  { categoria: "verano", titulo: "Un plan bien fresco", descripcion: "Tus favoritos de KOA, juntos.", imagen: "img/banner verano.jpg" },
+  { categoria: "navidad", titulo: "Compartí estas fiestas", descripcion: "Combos para disfrutar en familia.", imagen: "img/banner navidad.jpg" },
+  { categoria: "navidad", titulo: "Un brindis con KOA", descripcion: "Descubrí algo rico para la mesa.", imagen: "img/banner navidad.jpg" },
+  { categoria: "navidad", titulo: "Momentos para compartir", descripcion: "Elegí tus favoritos para Navidad.", imagen: "img/banner navidad.jpg" }
+];
+
+const COMBOS = [
+  {
+    id: "cine-para-dos",
+    categoria: "cine",
+    nombre: "Cine para dos",
+    descripcion: "Para compartir",
+    imagen: "img/combo-duo.jpg",
+    precio: 0,
+    stock: 0,
+    incluye: [{ id: "Pochoclo", cantidad: 1 },{ id: "coca-cola 500ml", cantidad: 2 }, { id: "Palitos pep", cantidad: 1 }],
+    extras: ["manaos-naranja", "acuarius-pera", "pico-rico"],
+    publicado: true,
+    orden: 1
+  },
+ 
+  {
+    id: "verano-refrescante",
+    categoria: "verano",
+    nombre: "Verano refrescante",
+    descripcion: "Helados y bebida",
+    imagen: "img/combo-verano.jpg",
+    precio: 3000,
+    stock: 0,
+    incluye: [{ id: "coca-cola 2.25L", cantidad: 1 }, { id: "Cono Eco", cantidad: 2 }],
+    extras: ["coca-cola", "acuarius-pera", "pico-rico"],
+    publicado: true,
+    orden: 1
+  },
+
+  {
+    id: "combo-skyy",
+    categoria: "navidad",
+    nombre: "COMBO SKYY",
+    descripcion: "Bebida refrescante ",
+    imagen: "img/combo skyy.jpg",
+    precio: 8700,
+    stock: 0,
+    incluye: [{ id: "Skyy Apricot ", cantidad: 1 }, { id: "Cepita de Naranja", cantidad: 2 }],
+     extras: ["speed-250ml", "coca-cola", "sprite"],
+    publicado: true,
+    orden: 1
+  },
+  {
+    id: "combo-fernet",
+    categoria: "navidad",
+    nombre: "COMBO FERNET",
+    descripcion: "Bebida refrescante ",
+    imagen: "img/combo fernet.jpg",
+    precio: 8700,
+    stock: 0,
+    incluye: [{ id: "Fernet 750ml", cantidad: 1 },{ id: "Coca-cola", cantidad: 2}],
+     extras: ["speed-250ml", "coca-cola", "sprite"],
+    publicado: true,
+    orden: 1
+  },
+  {
+    id: "combo-smirnoff",
+    categoria: "navidad",
+    nombre: "COMBO SMIRNOFF",
+    descripcion: "Bebida refrescante ",
+    imagen: "img/combo smirnoff.jpg",
+    precio: 8700,
+    stock: 0,
+    incluye: [{ id: "smirnoff", cantidad: 1 }, { id: "speed-250ml", cantidad: 4 }],
+     extras: ["speed-250ml", "coca-cola", "sprite"],
+    publicado: true,
+    orden: 1
+  },
+  {
+    id: "combo-federico",
+    categoria: "navidad",
+    nombre: "COMBO FEDERICO",
+    descripcion: "Bebida refrescante ",
+    imagen: "img/combo federico.jpg",
+    precio: 11300,
+    stock: 0,
+    incluye: [{ id: "federico-de-alvear", cantidad: 1 }, { id: "speed-250ml", cantidad: 2 }],
+    extras: ["speed-250ml", "coca-cola", "sprite"],
+    publicado: true,
+    orden: 2
+  }
+];
+
 let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
-let categoriaActual = "Todos";
+let categoriaActual = "Helados";
 let estadoStock = "cargando";
+let stockDesactualizado = false;
+let mensajeErrorStock = "";
+let cargaStockEnCurso = null;
+let ultimaCargaStock = 0;
+let ultimoIntentoStock = 0;
 let finalizandoPedido = false;
+let categoriaPromoActual = null;
+let comboDetalleActual = null;
+let extrasDetalleCombo = {};
+let busquedaCombo = "";
+let indiceBannerPromo = 0;
+let temporizadorBannerPromo = null;
 const CLAVE_TUTORIAL_COMPLETADO = "koa_tutorial_v1_completed";
 const TARJETAS_TUTORIAL = [
   {
@@ -393,19 +547,38 @@ function precioValido(precio) {
 
 function textoStock(variante) {
   if (estadoStock === "cargando") return "Consultando disponibilidad...";
-  if (estadoStock === "error") return "No se pudo verificar la disponibilidad";
+  if (estadoStock === "error") {
+    return mensajeErrorStock.includes("HTTP 429")
+      ? "Stock sin verificar (límite de hoja)"
+      : "No se pudo verificar la disponibilidad";
+  }
+  if (stockDesactualizado) return `Stock: ${variante.stock} (sin verificar)`;
   return variante.stock > 0 ? `Stock: ${variante.stock}` : "Agotado";
+}
+
+function claseIndicadorStock(variante) {
+  if (estadoStock === "error" || stockDesactualizado) return "stock-desactualizado";
+  if (estadoStock !== "cargado") return "sin-stock";
+  if (variante.stock > 5) return "stock-alto";
+  if (variante.stock < 3) return "stock-critico";
+  return "stock-bajo";
 }
 
 function estadoBoton(variante) {
   if (estadoStock === "cargando") return "Consultando...";
-  if (estadoStock === "error") return "Disponibilidad sin verificar";
+  if (estadoStock === "error") {
+    return mensajeErrorStock.includes("HTTP 429")
+      ? "Límite de consultas"
+      : "Disponibilidad sin verificar";
+  }
+  if (stockDesactualizado) return "Stock sin verificar";
   if (!precioValido(variante.precio)) return "Precio no disponible";
   return variante.stock > 0 ? "Agregar" : "Sin stock";
 }
 
 function puedeAgregar(variante) {
-  return estadoStock === "cargado" && variante.stock > 0 && precioValido(variante.precio);
+  return estadoStock === "cargado" && !stockDesactualizado
+    && variante.stock > 0 && precioValido(variante.precio);
 }
 
 function actualizarInfoPago() {
@@ -513,7 +686,7 @@ function mostrarProductos() {
       <p class="sabor-actual" id="sabor-${index}">${varianteActual.sabor}</p>
       <p class="descripcion">${producto.descripcion}</p>
       <p class="precio" id="precio-${index}">${precioValido(varianteActual.precio) ? `$${varianteActual.precio}` : 'Precio no disponible'}</p>
-      <p class="stock ${varianteActual.stock > 0 ? '' : 'sin-stock'}" id="stock-${index}">${textoStock(varianteActual)}</p>
+      <p class="stock ${claseIndicadorStock(varianteActual)}" id="stock-${index}">${textoStock(varianteActual)}</p>
       <button
         id="btn-${index}"
         onclick="agregarAlCarrito(${index})"
@@ -628,14 +801,7 @@ function actualizarVariante(index, producto, varianteIndex) {
   const stockElement = document.getElementById(`stock-${index}`);
   stockElement.textContent = textoStock(variante);
 
-  let claseStock = 'sin-stock';
-  if (estadoStock === 'cargado' && variante.stock > 5) {
-    claseStock = 'stock-alto';
-  } else if (estadoStock === 'cargado' && variante.stock > 0) {
-    claseStock = 'stock-bajo';
-  }
-
-  stockElement.className = `stock ${claseStock}`;
+  stockElement.className = `stock ${claseIndicadorStock(variante)}`;
 
   const boton = document.getElementById(`btn-${index}`);
   boton.disabled = !puedeAgregar(variante);
@@ -657,10 +823,441 @@ function cambiarCategoria(categoria) {
     opcion.setAttribute("aria-pressed", String(seleccionada));
   });
   mostrarProductos();
+  actualizarStockSiVencido();
+}
+
+function obtenerVariante(id) {
+  return productos.flatMap(producto => producto.variantes).find(variante => variante.id === id);
+}
+
+function obtenerDemandasCarrito() {
+  const demandas = new Map();
+  const sumar = (id, cantidad) => demandas.set(id, (demandas.get(id) || 0) + cantidad);
+
+  carrito.forEach(item => {
+    if (item.tipo === "combo") {
+      (item.extras || []).forEach(extra => sumar(extra.id, extra.cantidad * item.cantidad));
+    } else if (typeof item.id === "string") {
+      sumar(item.id, item.cantidad);
+    }
+  });
+
+  return demandas;
+}
+
+function obtenerDemandasCombosCarrito() {
+  const demandas = new Map();
+  carrito.forEach(item => {
+    if (item.tipo !== "combo" || typeof item.comboId !== "string") return;
+    demandas.set(item.comboId, (demandas.get(item.comboId) || 0) + item.cantidad);
+  });
+  return demandas;
+}
+
+function puedeIncrementarLinea(item) {
+  if (estadoStock !== "cargado" || stockDesactualizado) return false;
+  const demandas = obtenerDemandasCarrito();
+  const requisitos = new Map();
+
+  if (item.tipo === "combo") {
+    const combo = COMBOS.find(opcion => opcion.id === item.comboId);
+    if (!combo || !combo.publicado) return false;
+    const demandaCombo = obtenerDemandasCombosCarrito().get(combo.id) || 0;
+    if (combo.stock - demandaCombo < 1) return false;
+    (item.extras || []).forEach(extra => {
+      requisitos.set(extra.id, (requisitos.get(extra.id) || 0) + extra.cantidad);
+    });
+  } else {
+    requisitos.set(item.id, 1);
+  }
+
+  return Array.from(requisitos).every(([id, cantidad]) => {
+    const variante = obtenerVariante(id);
+    return variante && variante.stock - (demandas.get(id) || 0) >= cantidad;
+  });
+}
+
+function comboDisponible(combo) {
+  if (estadoStock !== "cargado" || stockDesactualizado
+    || !combo.publicado || !precioValido(combo.precio)) return false;
+  const demandaCombo = obtenerDemandasCombosCarrito().get(combo.id) || 0;
+  return combo.stock - demandaCombo >= 1;
+}
+
+function extrasComboDisponibles(combo) {
+  const demandas = obtenerDemandasCarrito();
+  const disponibles = new Map();
+
+  combo.extras.forEach(id => {
+    const variante = obtenerVariante(id);
+    disponibles.set(id, estadoStock === "cargado" && variante && precioValido(variante.precio)
+      ? Math.max(0, variante.stock - (demandas.get(id) || 0))
+      : 0);
+  });
+  return disponibles;
+}
+
+function descripcionComponente(componente) {
+  const variante = obtenerVariante(componente.id);
+  const producto = productos.find(opcion => opcion.variantes.some(item => item.id === componente.id));
+  const nombre = producto ? `${producto.nombre}${variante?.sabor ? ` (${variante.sabor})` : ""}` : componente.id;
+  return `${componente.cantidad} × ${nombre}`;
+}
+
+function detenerCarruselPromo() {
+  if (temporizadorBannerPromo !== null) {
+    window.clearInterval(temporizadorBannerPromo);
+    temporizadorBannerPromo = null;
+  }
+}
+
+function mostrarBannerPromo(indice, reiniciarTemporizador = true) {
+  const banners = document.querySelectorAll(".banner-promo-slide");
+  const puntos = document.querySelectorAll(".punto-banner-promo");
+  if (banners.length === 0) return;
+
+  indiceBannerPromo = (indice + banners.length) % banners.length;
+  banners.forEach((banner, posicion) => {
+    const activo = posicion === indiceBannerPromo;
+    banner.hidden = !activo;
+    banner.classList.toggle("activo", activo);
+  });
+  puntos.forEach((punto, posicion) => {
+    const activo = posicion === indiceBannerPromo;
+    punto.classList.toggle("activo", activo);
+    punto.setAttribute("aria-current", String(activo));
+  });
+
+  if (reiniciarTemporizador) {
+    detenerCarruselPromo();
+    temporizadorBannerPromo = window.setInterval(
+      () => mostrarBannerPromo(indiceBannerPromo + 1, false),
+      5000
+    );
+  }
+}
+
+function inicializarSwipeBannerPromo() {
+  const carrusel = document.querySelector(".carrusel-promos");
+  if (!carrusel) return;
+
+  let inicioDeslizamiento = null;
+  carrusel.addEventListener("pointerdown", evento => {
+    if (evento.target.closest("button")) return;
+    inicioDeslizamiento = {
+      x: evento.clientX,
+      y: evento.clientY,
+      pointerId: evento.pointerId
+    };
+    carrusel.setPointerCapture(evento.pointerId);
+  });
+  carrusel.addEventListener("pointerup", evento => {
+    if (!inicioDeslizamiento || inicioDeslizamiento.pointerId !== evento.pointerId) return;
+
+    const desplazamientoX = inicioDeslizamiento.x - evento.clientX;
+    const desplazamientoY = inicioDeslizamiento.y - evento.clientY;
+    inicioDeslizamiento = null;
+    if (Math.abs(desplazamientoX) < 45 || Math.abs(desplazamientoX) <= Math.abs(desplazamientoY)) return;
+
+    mostrarBannerPromo(indiceBannerPromo + (desplazamientoX > 0 ? 1 : -1));
+  });
+  carrusel.addEventListener("pointercancel", () => {
+    inicioDeslizamiento = null;
+  });
+}
+
+function buscarCombos(termino) {
+  busquedaCombo = termino;
+  mostrarTarjetasCombos();
+}
+
+function iconoCategoriaPromo(id) {
+  const iconos = {
+    cine: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM4 8l1.4-5 4 1.1L8 8m1.4-3.9 4 1.1L12 8m1.4-3.9 4 1.1L16 8M7 12h10M7 16h6"/></svg>',
+    verano: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/></svg>',
+    navidad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v11H3zM2 7h20v4H2zm10 0v14"/><path d="M12 7H8.5a2.5 2.5 0 1 1 2.5-2v2Zm0 0h3.5a2.5 2.5 0 1 0-2.5-2"/></svg>'
+  };
+  return iconos[id] || "";
+}
+
+function mostrarTarjetasCombos() {
+  const rejilla = document.getElementById("rejilla-combos");
+  if (!rejilla || !categoriaPromoActual) return;
+
+  const busqueda = normalizarTexto(busquedaCombo.trim());
+  const combos = COMBOS
+    .filter(combo => combo.publicado && combo.categoria === categoriaPromoActual)
+    .filter(combo => !busqueda || normalizarTexto([
+      combo.nombre,
+      combo.descripcion,
+      ...combo.incluye.map(descripcionComponente)
+    ].join(" ")).includes(busqueda))
+    .sort((a, b) => a.orden - b.orden);
+
+  rejilla.innerHTML = combos.length
+    ? combos.map(combo => {
+      const disponible = comboDisponible(combo);
+      const incluye = combo.incluye.map(descripcionComponente).join(" · ");
+      const estado = estadoStock === "cargando"
+        ? "Consultando stock..."
+        : estadoStock === "error"
+          ? "Disponibilidad sin verificar"
+          : stockDesactualizado
+            ? "Stock sin verificar"
+          : disponible ? "Disponible" : "No disponible";
+      return `
+        <article class="tarjeta-combo-catalogo">
+          <button type="button" class="imagen-tarjeta-combo" aria-label="Ver ${combo.nombre}" onclick="abrirDetalleCombo('${combo.id}')">
+            <img src="${combo.imagen}" alt="" loading="lazy">
+            <span class="insignia-combo">COMBO</span>
+          </button>
+          <div class="contenido-tarjeta-combo">
+            <p class="etiqueta-combo">PROMOCIÓN KOA</p>
+            <h3>${combo.nombre}</h3>
+            <p class="descripcion-combo">${combo.descripcion}</p>
+            <p class="incluye-combo">${incluye}</p>
+            <div class="pie-tarjeta-combo">
+              <div>
+                <strong class="precio-combo">${precioValido(combo.precio) ? `$${combo.precio.toLocaleString("es-AR")}` : "Precio no disponible"}</strong>
+                <span class="estado-combo ${disponible ? "disponible" : "agotado"}">${estado}</span>
+              </div>
+              <button
+                type="button"
+                class="boton-personalizar-combo"
+                aria-label="${disponible ? `Personalizar ${combo.nombre}` : `${combo.nombre}: sin stock`}"
+                onclick="abrirDetalleCombo('${combo.id}')"
+                ${disponible ? "" : "disabled"}
+              >${disponible ? "+" : "×"}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("")
+    : `<p class="sin-resultados">No encontramos combos con esa búsqueda.</p>`;
+}
+
+function mostrarPromociones() {
+  const categorias = document.getElementById("categorias-promociones");
+  const listaCombos = document.getElementById("combos-promocion");
+  const aviso = document.getElementById("aviso-promociones");
+
+  if (!categoriaPromoActual) {
+    detenerCarruselPromo();
+    listaCombos.hidden = true;
+    aviso.hidden = true;
+    categorias.hidden = false;
+    categorias.innerHTML = CATEGORIAS_PROMO.map(categoria => `
+      <button
+        type="button"
+        class="tarjeta-categoria-promo"
+        aria-label="${categoria.nombre}"
+        onclick="seleccionarCategoriaPromo('${categoria.id}')"
+      >
+        <span class="imagen-categoria-promo">
+          ${iconoCategoriaPromo(categoria.id)}
+        </span>
+        <strong class="nombre-categoria-promo">${categoria.nombre}</strong>
+      </button>
+    `).join("");
+    return;
+  }
+
+  const categoria = CATEGORIAS_PROMO.find(opcion => opcion.id === categoriaPromoActual);
+  const banners = BANNERS_PROMO.filter(banner => banner.categoria === categoriaPromoActual);
+
+  categorias.hidden = true;
+  listaCombos.hidden = false;
+  aviso.hidden = false;
+  listaCombos.innerHTML = `
+    <button type="button" class="volver-promos" onclick="volverCategoriasPromo()">‹ Todas las promociones</button>
+    <section class="carrusel-promos" aria-label="Promociones destacadas">
+      <div class="diapositivas-promos">
+        ${banners.map((banner, indice) => `
+          <article class="banner-promo-slide" ${indice ? "hidden" : ""}>
+            <img src="${banner.imagen}" alt="" loading="lazy" draggable="false">
+            <div class="contenido-banner-promo">
+              <span>${categoria?.nombre || "Promociones KOA"}</span>
+              <h2>${banner.titulo}</h2>
+              <p>${banner.descripcion}</p>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+      <div class="controles-banner-promo" aria-label="Seleccionar promoción">
+        <div class="puntos-banner-promos">
+          ${banners.map((banner, indice) => `
+            <button type="button" class="punto-banner-promo${indice === 0 ? " activo" : ""}" aria-label="Mostrar banner ${indice + 1}" aria-current="${indice === 0}" onclick="mostrarBannerPromo(${indice})"></button>
+          `).join("")}
+        </div>
+      </div>
+    </section>
+    <label class="solo-lectores" for="buscar-combos">Buscar combos</label>
+    <input id="buscar-combos" class="busqueda-combos" type="search" placeholder="Buscar combos..." autocomplete="off" oninput="buscarCombos(this.value)">
+    <div id="rejilla-combos" class="rejilla-combos"></div>
+  `;
+  const campoBusqueda = document.getElementById("buscar-combos");
+  campoBusqueda.value = busquedaCombo;
+  mostrarTarjetasCombos();
+  inicializarSwipeBannerPromo();
+  mostrarBannerPromo(indiceBannerPromo % Math.max(banners.length, 1));
+}
+
+function seleccionarCategoriaPromo(id) {
+  categoriaPromoActual = id;
+  busquedaCombo = "";
+  indiceBannerPromo = 0;
+  detenerCarruselPromo();
+  mostrarPromociones();
+  document.getElementById("pantalla-promociones").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function volverCategoriasPromo() {
+  categoriaPromoActual = null;
+  busquedaCombo = "";
+  indiceBannerPromo = 0;
+  detenerCarruselPromo();
+  mostrarPromociones();
+}
+
+function abrirDetalleCombo(id) {
+  const combo = COMBOS.find(opcion => opcion.id === id && opcion.publicado);
+  if (!combo || !comboDisponible(combo)) {
+    alert("Este combo no está disponible en este momento.");
+    mostrarPromociones();
+    return;
+  }
+
+  comboDetalleActual = combo;
+  extrasDetalleCombo = {};
+  mostrarDetalleCombo();
+  document.getElementById("detalle-combo").showModal();
+}
+
+function mostrarDetalleCombo() {
+  if (!comboDetalleActual) return;
+  const combo = comboDetalleActual;
+  const disponibles = extrasComboDisponibles(combo);
+  const precioExtras = combo.extras.reduce((total, id) => {
+    const variante = obtenerVariante(id);
+    return total + (variante && precioValido(variante.precio) ? variante.precio * (extrasDetalleCombo[id] || 0) : 0);
+  }, 0);
+
+  document.getElementById("contenido-detalle-combo").innerHTML = `
+    <img class="detalle-combo-imagen" src="${combo.imagen}" alt="">
+    <p class="etiqueta-combo">COMBO KOA</p>
+    <h2 id="detalle-combo-titulo">${combo.nombre}</h2>
+    <p class="descripcion-combo">${combo.descripcion}</p>
+    <section class="detalle-incluye" aria-labelledby="titulo-incluye-combo">
+      <h3 id="titulo-incluye-combo">Este combo incluye</h3>
+      <ul>${combo.incluye.map(componente => `<li>${descripcionComponente(componente)}</li>`).join("")}</ul>
+      <p class="precio-combo">Precio del combo <strong>$${combo.precio.toLocaleString("es-AR")}</strong></p>
+    </section>
+    <section class="detalle-extras" aria-labelledby="titulo-extras-combo">
+      <h3 id="titulo-extras-combo">¿Querés agregar algo más?</h3>
+      ${combo.extras.map(id => {
+        const variante = obtenerVariante(id);
+        const producto = productos.find(opcion => opcion.variantes.some(item => item.id === id));
+        if (!variante || !producto) return "";
+        const cantidad = extrasDetalleCombo[id] || 0;
+        const maximo = disponibles.get(id) || 0;
+        const disponible = estadoStock === "cargado" && !stockDesactualizado
+          && maximo > 0 && precioValido(variante.precio);
+        return `
+          <div class="extra-combo ${disponible ? "" : "extra-agotado"}">
+            <img src="${variante.imagen}" alt="" loading="lazy">
+            <div class="extra-combo-info">
+              <strong>${producto.nombre}${variante.sabor ? ` · ${variante.sabor}` : ""}</strong>
+              <span>${precioValido(variante.precio) ? `$${variante.precio.toLocaleString("es-AR")} c/u` : "Precio no disponible"}</span>
+              ${disponible ? "" : '<span class="extra-sin-stock">No disponible</span>'}
+            </div>
+            <div class="control-extra">
+              <button type="button" aria-label="Quitar una unidad" onclick="cambiarExtraCombo('${id}', -1)" ${cantidad < 1 ? "disabled" : ""}>−</button>
+              <span aria-live="polite">${cantidad}</span>
+              <button type="button" aria-label="Agregar una unidad" onclick="cambiarExtraCombo('${id}', 1)" ${!disponible || cantidad >= maximo ? "disabled" : ""}>+</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </section>
+    <footer class="pie-detalle-combo">
+      <div><span>Total del combo</span><strong>$${(combo.precio + precioExtras).toLocaleString("es-AR")}</strong></div>
+      <button type="button" class="btn-principal" onclick="agregarComboAlCarrito()">Agregar al pedido</button>
+    </footer>
+  `;
+}
+
+function cambiarExtraCombo(id, cambio) {
+  if (!comboDetalleActual) return;
+  const actuales = extrasDetalleCombo[id] || 0;
+  const maximo = extrasComboDisponibles(comboDetalleActual).get(id) || 0;
+  const cantidad = actuales + cambio;
+  if (cantidad < 0 || cantidad > maximo) return;
+  if (cantidad === 0) {
+    delete extrasDetalleCombo[id];
+  } else {
+    extrasDetalleCombo[id] = cantidad;
+  }
+  mostrarDetalleCombo();
+}
+
+function agregarComboAlCarrito() {
+  const combo = comboDetalleActual;
+  if (!combo || !comboDisponible(combo)) {
+    alert("No hay stock suficiente para agregar este combo.");
+    if (combo) mostrarDetalleCombo();
+    return;
+  }
+
+  const extras = Object.entries(extrasDetalleCombo)
+    .filter(([, cantidad]) => cantidad > 0)
+    .map(([id, cantidad]) => ({ id, cantidad, precio: obtenerVariante(id)?.precio }));
+  const demandas = obtenerDemandasCarrito();
+  const requiere = new Map();
+  extras.forEach(extra => requiere.set(extra.id, (requiere.get(extra.id) || 0) + extra.cantidad));
+  const hayStock = Array.from(requiere).every(([id, cantidad]) => {
+    const variante = obtenerVariante(id);
+    return variante && precioValido(variante.precio)
+      && variante.stock - (demandas.get(id) || 0) >= cantidad;
+  });
+  if (!hayStock) {
+    alert("Cambió la disponibilidad de algún producto. Revisá los extras e intentá nuevamente.");
+    mostrarDetalleCombo();
+    mostrarPromociones();
+    return;
+  }
+
+  const claveExtras = extras
+    .map(extra => `${extra.id}:${extra.cantidad}`)
+    .sort()
+    .join("|");
+  const id = `combo:${combo.id}:${claveExtras}`;
+  const precio = combo.precio + extras.reduce((total, extra) => total + extra.precio * extra.cantidad, 0);
+  const existente = carrito.find(item => item.tipo === "combo" && item.id === id);
+
+  if (existente) {
+    existente.cantidad += 1;
+  } else {
+    carrito.push({
+      tipo: "combo",
+      id,
+      comboId: combo.id,
+      nombre: combo.nombre,
+      imagen: combo.imagen,
+      precio,
+      extras,
+      cantidad: 1
+    });
+  }
+
+  guardarCarrito();
+  actualizarCarrito();
+  document.getElementById("detalle-combo").close();
+  mostrarPromociones();
 }
 
 function navegarA(seccion) {
   if (seccion === "carrito") {
+    actualizarStockSiVencido();
     abrirCarrito();
     return;
   }
@@ -675,15 +1272,31 @@ function navegarA(seccion) {
     }
   });
 
+  const viendoPromociones = seccion === "promociones";
+  if (!viendoPromociones) detenerCarruselPromo();
+  document.querySelector(".encabezado").hidden = viendoPromociones;
+  document.getElementById("pantalla-productos").hidden = viendoPromociones;
+  document.getElementById("pantalla-promociones").hidden = !viendoPromociones;
+  document.getElementById("datos-cliente").hidden = viendoPromociones;
+  document.getElementById("seccion-categorias").hidden = viendoPromociones;
+
   if (seccion === "inicio") {
+    categoriaPromoActual = null;
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (seccion === "categorias") {
+    categoriaPromoActual = null;
     document.getElementById("seccion-categorias").scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (seccion === "buscar") {
+    categoriaPromoActual = null;
     const busqueda = document.getElementById("busqueda-productos");
     busqueda.scrollIntoView({ behavior: "smooth", block: "center" });
     busqueda.focus({ preventScroll: true });
+  } else if (viendoPromociones) {
+    mostrarPromociones();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  actualizarStockSiVencido();
 }
 
 let elementoEnfoqueCarrito = null;
@@ -702,6 +1315,7 @@ function abrirCarrito() {
   elementoEnfoqueCarrito = document.activeElement;
   const opcionActiva = document.querySelector(".nav-opcion.activo");
   seccionAnteriorCarrito = opcionActiva?.dataset.seccion || "inicio";
+  if (seccionAnteriorCarrito === "promociones") detenerCarruselPromo();
   window.clearTimeout(temporizadorCierreCarrito);
   modal.hidden = false;
   modal.classList.remove("cerrando");
@@ -740,6 +1354,7 @@ function cerrarCarrito(actualizarHistorial = true) {
 
 function guiarAlCampo(elemento) {
   const modal = document.getElementById("pantalla-carrito");
+  const datosOcultos = elemento.closest("#datos-cliente")?.hidden;
   if (!modal.hidden) {
     window.clearTimeout(temporizadorCierreCarrito);
     if (carritoHistorialActivo) {
@@ -750,7 +1365,9 @@ function guiarAlCampo(elemento) {
     modal.classList.remove("cerrando");
     document.body.classList.remove("carrito-abierto");
     carritoHistorialActivo = false;
-    navegarA(seccionAnteriorCarrito === "carrito" ? "inicio" : seccionAnteriorCarrito);
+    navegarA(datosOcultos || seccionAnteriorCarrito === "carrito" ? "inicio" : seccionAnteriorCarrito);
+  } else if (datosOcultos) {
+    navegarA("inicio");
   }
 
   elemento.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -787,13 +1404,15 @@ function agregarAlCarrito(index) {
     return;
   }
 
+  const demandas = obtenerDemandasCarrito();
+  if (variante.stock - (demandas.get(variante.id) || 0) < 1) {
+    alert('Ya agregaste todas las unidades disponibles de este producto.');
+    return;
+  }
+
   const itemExistente = carrito.find(item => item.id === variante.id);
 
   if (itemExistente) {
-    if (itemExistente.cantidad >= variante.stock) {
-      alert('Ya agregaste todas las unidades disponibles.');
-      return;
-    }
     itemExistente.cantidad += 1;
   } else {
     carrito.push({
@@ -811,21 +1430,8 @@ function agregarAlCarrito(index) {
 
 function aumentarCantidad(index) {
   const item = carrito[index];
-
-  let varianteEncontrada = null;
-
-  for (const producto of productos) {
-    const variante = producto.variantes.find(v => v.id === item.id);
-    if (variante) {
-      varianteEncontrada = variante;
-      break;
-    }
-  }
-
-  if (!varianteEncontrada) return;
-
-  if (item.cantidad >= varianteEncontrada.stock) {
-    alert('No hay más unidades disponibles de este producto.');
+  if (!item || !puedeIncrementarLinea(item)) {
+    alert('No hay stock suficiente para agregar otra unidad de este artículo.');
     return;
   }
 
@@ -876,24 +1482,41 @@ function actualizarCarrito() {
 
   carrito.forEach((item, index) => {
     const li = document.createElement('li');
-    const variante = productos
-      .flatMap(producto => producto.variantes)
-      .find(productoVariante => productoVariante.id === item.id);
-    const imagen = variante?.imagen || "img/tarjeta 2.jfif";
+    const variante = item.tipo === "combo" ? null : obtenerVariante(item.id);
+    const combo = item.tipo === "combo"
+      ? COMBOS.find(opcion => opcion.id === item.comboId)
+      : null;
+    const precioTextoCombo = precioValido(combo?.precio)
+      ? `Combo $${combo.precio.toLocaleString("es-AR")}`
+      : "Precio del combo no disponible";
+    const imagen = item.imagen || variante?.imagen || "img/tarjeta 2.jfif";
+    const detalleCombo = item.tipo === "combo"
+      ? `<span class="sabor-carrito">Incluye: ${combo?.incluye.map(descripcionComponente).join(", ") || "productos KOA"}</span>
+        ${(item.extras || []).length ? `<span class="sabor-carrito">Extras por combo: ${item.extras.map(extra => {
+          const producto = productos.find(opcion => opcion.variantes.some(v => v.id === extra.id));
+          const extraVariante = obtenerVariante(extra.id);
+          return `${producto?.nombre || extra.id}${extraVariante?.sabor ? ` (${extraVariante.sabor})` : ""} ×${extra.cantidad}`;
+        }).join(", ")}</span>` : ""}
+        <span class="precio-carrito">${precioTextoCombo}</span>
+        ${(item.extras || []).map(extra => {
+          const producto = productos.find(opcion => opcion.variantes.some(v => v.id === extra.id));
+          const extraVariante = obtenerVariante(extra.id);
+          return `<span class="precio-carrito">${producto?.nombre || extra.id}${extraVariante?.sabor ? ` (${extraVariante.sabor})` : ""} ×${extra.cantidad} · $${(extra.precio * extra.cantidad).toLocaleString("es-AR")}</span>`;
+        }).join("")}`
+      : "";
 
     li.innerHTML = `
       <img class="imagen-carrito" src="${imagen}" alt="" loading="lazy">
       <div class="detalle-carrito">
         <strong>${item.nombre}</strong>
-        ${item.sabor ? `<span class="sabor-carrito">${item.sabor}</span>` : ''}
-        <span class="precio-carrito">$${item.precio}</span>
+        ${item.tipo === "combo" ? detalleCombo : `${item.sabor ? `<span class="sabor-carrito">${item.sabor}</span>` : ''}<span class="precio-carrito">$${item.precio.toLocaleString("es-AR")}</span>`}
         <div class="control-cantidad" aria-label="Cantidad de ${item.nombre}">
           <button type="button" aria-label="Disminuir cantidad" onclick="disminuirCantidad(${index})">−</button>
           <span>${item.cantidad}</span>
           <button type="button" aria-label="Aumentar cantidad" onclick="aumentarCantidad(${index})">+</button>
         </div>
       </div>
-      <strong class="subtotal-carrito">$${item.precio * item.cantidad}</strong>
+      <strong class="subtotal-carrito">$${(item.precio * item.cantidad).toLocaleString("es-AR")}</strong>
     `;
 
     li.className = 'item-carrito';
@@ -912,63 +1535,165 @@ function actualizarCarrito() {
     "aria-label",
     vacio ? "Carrito vacío" : `Carrito, ${cantidadTotal} ${cantidadTotal === 1 ? 'producto' : 'productos'}`
   );
+  if (!document.getElementById("pantalla-promociones").hidden
+    && document.getElementById("pantalla-carrito").hidden) {
+    mostrarPromociones();
+  }
 }
 
-async function cargarStock() {
+function aplicarStockDeHoja(stockData) {
+  stockData.forEach(itemStock => {
+    if (!itemStock || typeof itemStock.id !== "string") return;
+    const idSheet = itemStock.id.trim().toLowerCase();
+    if (!idSheet) return;
+
+    const stockInformado = itemStock.stock !== undefined && itemStock.stock !== null
+      && String(itemStock.stock).trim() !== "";
+    const stock = Number(itemStock.stock);
+    const stockValido = stockInformado && Number.isInteger(stock) && stock >= 0;
+    const precioInformado = itemStock.precio !== undefined && itemStock.precio !== null
+      && String(itemStock.precio).trim() !== "";
+    const precio = Number(itemStock.precio);
+    const precioValidoHoja = precioInformado && precioValido(precio);
+    const combo = COMBOS.find(opcion => opcion.id.toLowerCase() === idSheet);
+
+    if (combo) {
+      if (stockValido) combo.stock = stock;
+      if (precioInformado) combo.precio = precioValidoHoja ? precio : null;
+      return;
+    }
+
+    const variante = productos
+      .flatMap(producto => producto.variantes)
+      .find(opcion => opcion.id.toLowerCase() === idSheet);
+    if (!variante) return;
+
+    if (stockValido) variante.stock = stock;
+    if (precioInformado) variante.precio = precioValidoHoja ? precio : null;
+
+    if (typeof itemStock.img === "string" && itemStock.img.trim()) {
+      variante.imagen = itemStock.img.trim();
+    }
+  });
+}
+
+function leerCacheStock() {
+  try {
+    const cache = JSON.parse(localStorage.getItem(CLAVE_CACHE_STOCK) || "null");
+    if (cache && Array.isArray(cache.datos) && Number.isFinite(cache.guardadoEn)) {
+      return cache;
+    }
+
+    if (cache !== null) localStorage.removeItem(CLAVE_CACHE_STOCK);
+    return null;
+  } catch (error) {
+    console.warn("No se pudo leer el último stock guardado:", error);
+    return null;
+  }
+}
+
+async function cargarStock(forzarActualizacion = false) {
+  if (cargaStockEnCurso) return cargaStockEnCurso;
+
+  const ahora = Date.now();
+  if (!forzarActualizacion && estadoStock === "cargado" && !stockDesactualizado
+    && ahora - ultimaCargaStock < INTERVALO_CACHE_STOCK) {
+    return true;
+  }
+
+  const cache = leerCacheStock();
+  const edadCache = cache ? ahora - cache.guardadoEn : Infinity;
+  const cacheVigente = cache && edadCache >= 0 && edadCache < INTERVALO_CACHE_STOCK;
+  if (!forzarActualizacion && !stockDesactualizado && cacheVigente) {
+    aplicarStockDeHoja(cache.datos);
+    estadoStock = "cargado";
+    mensajeErrorStock = "";
+    ultimaCargaStock = cache.guardadoEn;
+    document.getElementById("estado-stock").textContent =
+      "Stock recuperado de la caché local y actualizado recientemente.";
+    mostrarProductos();
+    actualizarCarrito();
+    return true;
+  }
+  if (cache && !cacheVigente) {
+    try {
+      localStorage.removeItem(CLAVE_CACHE_STOCK);
+    } catch (error) {
+      console.warn("No se pudo eliminar la caché vencida del stock:", error);
+    }
+  }
+
+  if ((estadoStock === "error" || stockDesactualizado)
+    && ahora - ultimoIntentoStock < INTERVALO_REINTENTO_STOCK) {
+    return false;
+  }
+
   estadoStock = "cargando";
+  stockDesactualizado = false;
+  ultimoIntentoStock = ahora;
   const estadoStockElemento = document.getElementById("estado-stock");
   estadoStockElemento.textContent = "Consultando disponibilidad...";
   mostrarProductos();
 
-  try {
-    const respuesta = await fetch(SHEET_CSV_URL);
-    if (!respuesta.ok) {
-      throw new Error(`La consulta de stock respondió con estado ${respuesta.status}`);
-    }
-
-    const stockData = await respuesta.json();
-    if (!Array.isArray(stockData)) {
-      throw new Error('La consulta de stock no devolvió una lista de productos');
-    }
-
-    stockData.forEach(itemStock => {
-      const idSheet = (itemStock.id || '').trim().toLowerCase();
-      if (!idSheet) return;
-
-      for (const producto of productos) {
-        const variante = producto.variantes.find(v => v.id.toLowerCase() === idSheet);
-
-        if (variante) {
-          const stock = Number(itemStock.stock);
-          variante.stock = Number.isInteger(stock) && stock >= 0 ? stock : 0;
-
-          if (itemStock.precio !== undefined && itemStock.precio !== '') {
-            const precio = Number(itemStock.precio);
-            variante.precio = precioValido(precio) ? precio : null;
-          }
-
-          if (itemStock.img && itemStock.img.trim() !== '') {
-            variante.imagen = itemStock.img.trim();
-          }
-
-          break;
-        }
+  cargaStockEnCurso = (async () => {
+    try {
+      const respuesta = await fetch(SHEET_CSV_URL);
+      if (!respuesta.ok) {
+        const detalle = respuesta.status === 429
+          ? "La hoja alcanzó el límite de consultas (HTTP 429). Revisá el límite de tu plan de SheetDB."
+          : `La consulta de stock respondió con estado ${respuesta.status}.`;
+        throw new Error(detalle);
       }
-    });
 
-    estadoStock = "cargado";
-    estadoStockElemento.textContent = "Stock consultado. KOA confirmará la disponibilidad antes de aprobar el pedido.";
-    mostrarProductos();
-    actualizarCarrito();
-    return true;
-  } catch (error) {
-    console.error('Error al cargar stock:', error);
-    estadoStock = "error";
-    estadoStockElemento.textContent = "No se pudo consultar el stock. Intentá finalizar el pedido nuevamente.";
-    mostrarProductos();
-    actualizarCarrito();
-    return false;
+      const stockData = await respuesta.json();
+      if (!Array.isArray(stockData)) {
+        throw new Error("La consulta de stock no devolvió una lista de productos.");
+      }
+
+      aplicarStockDeHoja(stockData);
+      estadoStock = "cargado";
+      stockDesactualizado = false;
+      mensajeErrorStock = "";
+      const guardadoEn = Date.now();
+      ultimaCargaStock = guardadoEn;
+      estadoStockElemento.textContent = "Stock consultado. KOA confirmará la disponibilidad antes de aprobar el pedido.";
+      try {
+        localStorage.setItem(CLAVE_CACHE_STOCK, JSON.stringify({ guardadoEn, datos: stockData }));
+      } catch (error) {
+        console.warn("No se pudo guardar una copia local del stock:", error);
+      }
+      mostrarProductos();
+      actualizarCarrito();
+      return true;
+    } catch (error) {
+      console.error("Error al cargar stock:", error);
+      mensajeErrorStock = error instanceof Error ? error.message : String(error);
+      if (cache) {
+        aplicarStockDeHoja(cache.datos);
+        estadoStock = "cargado";
+        stockDesactualizado = true;
+        estadoStockElemento.textContent = `${mensajeErrorStock} Se muestra el último stock guardado, pero no se pueden confirmar pedidos hasta actualizarlo. Recargá la página para volver a intentar.`;
+      } else {
+        estadoStock = "error";
+        estadoStockElemento.textContent = `${mensajeErrorStock} No se pudo verificar el stock. Recargá la página para volver a intentar.`;
+      }
+      mostrarProductos();
+      actualizarCarrito();
+      return false;
+    } finally {
+      cargaStockEnCurso = null;
+    }
+  })();
+
+  return cargaStockEnCurso;
+}
+
+function actualizarStockSiVencido() {
+  if (estadoStock !== "cargado" || stockDesactualizado
+    || Date.now() - ultimaCargaStock < INTERVALO_CACHE_STOCK) {
+    return;
   }
+  void cargarStock();
 }
 
 async function finalizarPedido() {
@@ -1026,12 +1751,10 @@ async function finalizarPedido() {
   let whatsappAbierto = false;
 
   try {
-    const preciosAnteriores = new Map(
-      carrito.map(item => [item.id, item.precio])
-    );
+    const preciosAnteriores = new Map(carrito.map(item => [item, item.precio]));
 
-    if (!await cargarStock()) {
-      alert('No se pudo consultar el stock. El pedido no se abrió en WhatsApp.');
+    if (!await cargarStock(true)) {
+      alert(`${document.getElementById("estado-stock").textContent} El pedido no se abrió en WhatsApp.`);
       return;
     }
 
@@ -1043,23 +1766,59 @@ async function finalizarPedido() {
         return;
       }
 
-      const variante = productos
-        .flatMap(producto => producto.variantes)
-        .find(productoVariante => productoVariante.id === item.id);
+      if (item.tipo === "combo") {
+        const combo = COMBOS.find(opcion => opcion.id === item.comboId && opcion.publicado);
+        if (!combo || !precioValido(combo.precio)) {
+          alert('Uno de los combos no está disponible o no tiene un precio confirmado. Revisá el pedido antes de continuar.');
+          return;
+        }
 
-      if (!variante || !precioValido(variante.precio)) {
-        alert('Uno de los productos no tiene precio confirmado. No se abrió WhatsApp.');
+        for (const extra of item.extras || []) {
+          const varianteExtra = obtenerVariante(extra.id);
+          if (!varianteExtra || !precioValido(varianteExtra.precio) || !Number.isInteger(extra.cantidad) || extra.cantidad < 1) {
+            alert('Uno de los extras no tiene precio confirmado. No se abrió WhatsApp.');
+            return;
+          }
+          if (extra.precio !== varianteExtra.precio) {
+            extra.precio = varianteExtra.precio;
+            cambioPrecio = true;
+          }
+        }
+
+        const nuevoPrecioCombo = combo.precio + (item.extras || []).reduce(
+          (total, extra) => total + extra.precio * extra.cantidad,
+          0
+        );
+        if (preciosAnteriores.get(item) !== nuevoPrecioCombo) cambioPrecio = true;
+        item.precio = nuevoPrecioCombo;
+      } else {
+        const variante = obtenerVariante(item.id);
+        if (!variante || !precioValido(variante.precio)) {
+          alert('Uno de los productos no tiene precio confirmado. No se abrió WhatsApp.');
+          return;
+        }
+
+        if (preciosAnteriores.get(item) !== variante.precio) {
+          item.precio = variante.precio;
+          cambioPrecio = true;
+        }
+      }
+    }
+
+    for (const [id, cantidad] of obtenerDemandasCombosCarrito()) {
+      const combo = COMBOS.find(opcion => opcion.id === id && opcion.publicado);
+      if (!combo || combo.stock < cantidad) {
+        alert(`No hay stock suficiente del combo ${combo?.nombre || id}. Ajustá el carrito e intentá nuevamente.`);
         return;
       }
+    }
 
-      if (variante.stock < item.cantidad) {
-        alert(`No hay suficientes unidades de ${item.nombre}. Ajustá la cantidad antes de continuar.`);
+    for (const [id, cantidad] of obtenerDemandasCarrito()) {
+      const variante = obtenerVariante(id);
+      if (!variante || variante.stock < cantidad) {
+        const producto = productos.find(opcion => opcion.variantes.some(item => item.id === id));
+        alert(`No hay stock suficiente de ${producto?.nombre || id} para completar el pedido. Ajustá el carrito e intentá nuevamente.`);
         return;
-      }
-
-      if (preciosAnteriores.get(item.id) !== variante.precio) {
-        item.precio = variante.precio;
-        cambioPrecio = true;
       }
     }
 
@@ -1071,10 +1830,28 @@ async function finalizarPedido() {
     }
 
     const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
-    const lineasProductos = carrito.map(item => {
+    const lineasProductos = carrito.flatMap(item => {
       const subtotal = item.precio * item.cantidad;
-      const variante = item.sabor ? ` (${item.sabor})` : '';
-      return `• ${item.nombre}${variante} — ${item.cantidad} × $${item.precio} = $${subtotal}`;
+      if (item.tipo !== "combo") {
+        const variante = item.sabor ? ` (${item.sabor})` : '';
+        return [`• ${item.nombre}${variante} — ${item.cantidad} × $${item.precio} = $${subtotal}`];
+      }
+
+      const combo = COMBOS.find(opcion => opcion.id === item.comboId);
+      const lineas = [`• Combo ${item.nombre} — ${item.cantidad} × $${item.precio} = $${subtotal}`];
+      if (combo) {
+        lineas.push(`  Precio promocional: $${combo.precio} por combo`);
+        lineas.push(`  Incluye por combo: ${combo.incluye.map(descripcionComponente).join(", ")}`);
+      }
+      if (item.extras?.length) {
+        lineas.push(`  Extras por combo: ${item.extras.map(extra => {
+          const variante = obtenerVariante(extra.id);
+          const producto = productos.find(opcion => opcion.variantes.some(itemVariante => itemVariante.id === extra.id));
+          const nombreExtra = `${producto?.nombre || extra.id}${variante?.sabor ? ` (${variante.sabor})` : ""}`;
+          return `${nombreExtra} ×${extra.cantidad} ($${extra.precio} c/u)`;
+        }).join(", ")}`);
+      }
+      return lineas;
     });
 
     const nombrePago = medioPago.value === 'transferencia'
@@ -1121,7 +1898,10 @@ async function finalizarPedido() {
   }
 }
 
-document.getElementById("busqueda-productos").addEventListener("input", mostrarProductos);
+document.getElementById("busqueda-productos").addEventListener("input", () => {
+  mostrarProductos();
+  actualizarStockSiVencido();
+});
 document.getElementById("busqueda-productos").addEventListener("keydown", evento => {
   if (evento.key === "Enter") {
     evento.preventDefault();
