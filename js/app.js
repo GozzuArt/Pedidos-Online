@@ -124,7 +124,7 @@ let productos = [
   },
 
 {
-    nombre: "Cepita",
+    nombre: "CEPITA",
     precio: 2000,
     categoria: "Bebidas",
     descripcion: "Jugo de fruta",
@@ -134,7 +134,7 @@ let productos = [
   },
 
   {
-    nombre: "Placer",
+    nombre: "PLACER",
     precio: 3200,
     categoria: "Bebidas",
     descripcion: "Agua Saborisada",
@@ -191,7 +191,7 @@ let productos = [
   },
 
   {
-    nombre: "Federico de Alvear",
+    nombre: "FEDERICO",
     precio: 7800,
     categoria: "Bebidas",
     descripcion: "Vino espumante",
