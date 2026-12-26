@@ -124,7 +124,7 @@ let productos = [
   },
 
 {
-    nombre: "CEPITA",
+    nombre: "Cepita",
     precio: 2000,
     categoria: "Bebidas",
     descripcion: "Jugo de fruta",
@@ -134,7 +134,7 @@ let productos = [
   },
 
   {
-    nombre: "PLACER",
+    nombre: "Placer",
     precio: 3200,
     categoria: "Bebidas",
     descripcion: "Agua Saborisada",
@@ -191,7 +191,7 @@ let productos = [
   },
 
   {
-    nombre: "FEDERICO",
+    nombre: "Federico de Alvear",
     precio: 7800,
     categoria: "Bebidas",
     descripcion: "Vino espumante",
@@ -211,10 +211,18 @@ let productos = [
   }
 ];
 
+// Editá esta lista para elegir qué productos aparecen en "Productos destacados".
+const PRODUCTOS_DESTACADOS = [
+  "CONO ECO",
+  "CONO CROCANTE",
+  "COCA COLA",
+  "Placer",
+];
+
 const CATEGORIAS_PROMO = [
-  { id: "cine", nombre: "Cine en casa", descripcion: "Una pausa dulce para disfrutar tu peli.", imagen: "img/cine.jpg" },
-  { id: "verano", nombre: "Verano", descripcion: "Algo fresco para los días de calor.", imagen: "img/verano.jpg" },
-  { id: "navidad", nombre: "Navidad", descripcion: "Combos para compartir en las fiestas.", imagen: "img/navidad.jpg" }
+  { id: "cine", nombre: "Cine en casa", descripcion: "Una pausa dulce para disfrutar tu peli.", imagen: "img/cine.jpg", banner: "img/banner cine.jpg" },
+  { id: "verano", nombre: "Verano", descripcion: "Algo fresco para los días de calor.", imagen: "img/verano.jpg", banner: "img/banner verano.jpg" },
+  { id: "navidad", nombre: "Navidad", descripcion: "Combos para compartir en las fiestas.", imagen: "img/navidad.jpg", banner: "img/banner navidad.jpg" }
 ];
 
 const BANNERS_PROMO = [
@@ -327,6 +335,8 @@ let extrasDetalleCombo = {};
 let busquedaCombo = "";
 let indiceBannerPromo = 0;
 let temporizadorBannerPromo = null;
+let indiceBannerInicio = 0;
+let temporizadorBannerInicio = null;
 const CLAVE_TUTORIAL_COMPLETADO = "koa_tutorial_v1_completed";
 const TARJETAS_TUTORIAL = [
   {
@@ -728,6 +738,10 @@ function obtenerProductosVisibles() {
     );
   }
 
+  if (seccionActual === "destacados" && categoriaActual === "Todos") {
+    return productos.filter(producto => PRODUCTOS_DESTACADOS.includes(producto.nombre));
+  }
+
   return categoriaActual === "Todos"
     ? productos
     : productos.filter(producto => producto.categoria === categoriaActual);
@@ -824,6 +838,96 @@ function cambiarCategoria(categoria) {
   });
   mostrarProductos();
   actualizarStockSiVencido();
+}
+
+function detenerCarruselInicio() {
+  if (temporizadorBannerInicio !== null) {
+    window.clearInterval(temporizadorBannerInicio);
+    temporizadorBannerInicio = null;
+  }
+}
+
+function mostrarBannerInicio(indice, reiniciarTemporizador = true) {
+  const banners = document.querySelectorAll(".banner-inicio-slide");
+  const puntos = document.querySelectorAll(".punto-banner-inicio");
+  if (banners.length === 0) return;
+
+  indiceBannerInicio = (indice + banners.length) % banners.length;
+  banners.forEach((banner, posicion) => {
+    const activo = posicion === indiceBannerInicio;
+    banner.hidden = !activo;
+    banner.classList.toggle("activo", activo);
+  });
+  puntos.forEach((punto, posicion) => {
+    const activo = posicion === indiceBannerInicio;
+    punto.classList.toggle("activo", activo);
+    punto.setAttribute("aria-current", String(activo));
+  });
+
+  if (reiniciarTemporizador) {
+    detenerCarruselInicio();
+    temporizadorBannerInicio = window.setInterval(() => {
+      if (!document.hidden && !document.getElementById("pantalla-inicio").hidden) {
+        mostrarBannerInicio(indiceBannerInicio + 1, false);
+      }
+    }, 5000);
+  }
+}
+
+function inicializarCarruselInicio() {
+  const contenedorBanners = document.getElementById("banners-inicio");
+  const controles = document.getElementById("controles-inicio");
+  contenedorBanners.innerHTML = CATEGORIAS_PROMO.map((categoria, indice) => `
+    <article class="banner-inicio-slide" ${indice ? "hidden" : ""}>
+      <img src="${categoria.banner}" alt="Promoción ${categoria.nombre}" loading="${indice ? "lazy" : "eager"}" draggable="false">
+      <button type="button" class="boton-ver-promocion" onclick="abrirPromocionDesdeInicio('${categoria.id}')">Ver promoción</button>
+    </article>
+  `).join("");
+  controles.innerHTML = CATEGORIAS_PROMO.map((categoria, indice) => `
+    <button
+      type="button"
+      class="punto-banner-inicio${indice === 0 ? " activo" : ""}"
+      aria-label="Ver promoción ${categoria.nombre}"
+      aria-current="${indice === 0}"
+      onclick="mostrarBannerInicio(${indice})"
+    ></button>
+  `).join("");
+
+  const carrusel = document.getElementById("carrusel-inicio");
+  let inicioDeslizamiento = null;
+  carrusel.addEventListener("pointerdown", evento => {
+    if (evento.target.closest("button")) return;
+    inicioDeslizamiento = {
+      x: evento.clientX,
+      y: evento.clientY,
+      pointerId: evento.pointerId
+    };
+    carrusel.setPointerCapture(evento.pointerId);
+  });
+  carrusel.addEventListener("pointerup", evento => {
+    if (!inicioDeslizamiento || inicioDeslizamiento.pointerId !== evento.pointerId) return;
+
+    const desplazamientoX = inicioDeslizamiento.x - evento.clientX;
+    const desplazamientoY = inicioDeslizamiento.y - evento.clientY;
+    inicioDeslizamiento = null;
+    if (Math.abs(desplazamientoX) < 45 || Math.abs(desplazamientoX) <= Math.abs(desplazamientoY)) return;
+
+    mostrarBannerInicio(indiceBannerInicio + (desplazamientoX > 0 ? 1 : -1));
+  });
+  carrusel.addEventListener("pointercancel", () => {
+    inicioDeslizamiento = null;
+  });
+  mostrarBannerInicio(indiceBannerInicio);
+}
+
+function abrirCategoriaDesdeInicio(categoria) {
+  navegarA("categorias");
+  cambiarCategoria(categoria);
+}
+
+function abrirPromocionDesdeInicio(categoria) {
+  navegarA("promociones");
+  seleccionarCategoriaPromo(categoria);
 }
 
 function obtenerVariante(id) {
@@ -1262,8 +1366,10 @@ function navegarA(seccion) {
     return;
   }
 
+  seccionActual = seccion;
+  const seccionNavegacion = seccion === "destacados" ? "categorias" : seccion;
   document.querySelectorAll(".nav-opcion").forEach(opcion => {
-    const seleccionada = opcion.dataset.seccion === seccion;
+    const seleccionada = opcion.dataset.seccion === seccionNavegacion;
     opcion.classList.toggle("activo", seleccionada);
     if (seleccionada) {
       opcion.setAttribute("aria-current", "page");
@@ -1272,16 +1378,34 @@ function navegarA(seccion) {
     }
   });
 
+  const viendoInicio = seccion === "inicio";
   const viendoPromociones = seccion === "promociones";
+  if (viendoInicio) {
+    mostrarBannerInicio(indiceBannerInicio);
+  } else {
+    detenerCarruselInicio();
+  }
   if (!viendoPromociones) detenerCarruselPromo();
   document.querySelector(".encabezado").hidden = viendoPromociones;
-  document.getElementById("pantalla-productos").hidden = viendoPromociones;
+  document.getElementById("pantalla-inicio").hidden = !viendoInicio;
+  document.getElementById("pantalla-productos").hidden = viendoInicio || viendoPromociones;
   document.getElementById("pantalla-promociones").hidden = !viendoPromociones;
-  document.getElementById("datos-cliente").hidden = viendoPromociones;
-  document.getElementById("seccion-categorias").hidden = viendoPromociones;
+  document.getElementById("datos-cliente").hidden = viendoInicio || viendoPromociones;
+  document.getElementById("seccion-categorias").hidden = viendoInicio || viendoPromociones;
+  document.getElementById("titulo-listado-productos").hidden = seccion !== "destacados";
 
   if (seccion === "inicio") {
     categoriaPromoActual = null;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (seccion === "destacados") {
+    categoriaPromoActual = null;
+    categoriaActual = "Todos";
+    document.getElementById("busqueda-productos").value = "";
+    document.querySelectorAll(".categoria-opcion").forEach(opcion => {
+      opcion.classList.remove("activa");
+      opcion.setAttribute("aria-pressed", "false");
+    });
+    mostrarProductos();
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (seccion === "categorias") {
     categoriaPromoActual = null;
@@ -1301,6 +1425,7 @@ function navegarA(seccion) {
 
 let elementoEnfoqueCarrito = null;
 let seccionAnteriorCarrito = "inicio";
+let seccionActual = "inicio";
 let temporizadorCierreCarrito = null;
 
 function abrirCarrito() {
@@ -1313,8 +1438,7 @@ function abrirCarrito() {
   }
 
   elementoEnfoqueCarrito = document.activeElement;
-  const opcionActiva = document.querySelector(".nav-opcion.activo");
-  seccionAnteriorCarrito = opcionActiva?.dataset.seccion || "inicio";
+  seccionAnteriorCarrito = seccionActual;
   if (seccionAnteriorCarrito === "promociones") detenerCarruselPromo();
   window.clearTimeout(temporizadorCierreCarrito);
   modal.hidden = false;
@@ -1906,6 +2030,7 @@ document.getElementById("busqueda-productos").addEventListener("keydown", evento
   if (evento.key === "Enter") {
     evento.preventDefault();
     evento.currentTarget.blur();
+    navegarA("buscar");
   }
 });
 document.addEventListener("keydown", evento => {
@@ -1921,6 +2046,7 @@ window.addEventListener("popstate", () => {
   }
 });
 
+inicializarCarruselInicio();
 actualizarCarrito();
 cargarStock();
 inicializarTutorial();
