@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F8FCFD",
-  "theme_color": "#B9E4E0",
+  "background_color": "#F5FBFF",
+  "theme_color": "#B8E3E8",
   "icons": [
     {
       "src": "assets/koa-icon-192.png",
