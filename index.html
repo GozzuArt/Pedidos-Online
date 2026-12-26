@@ -5,7 +5,7 @@
 
   <!-- CLAVE PARA CELULAR -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#D9204C">
+  <meta name="theme-color" content="#B9E4E0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOA">
@@ -24,33 +24,74 @@
 
 <div id="app">
   <header class="encabezado">
-    <h1>KÖA</h1>
-    <button
-      id="boton-menu"
-      class="boton-menu"
-      type="button"
-      aria-label="Abrir menú"
-      aria-expanded="false"
-      aria-controls="menu-informacion"
-      onclick="alternarMenu(true)"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    <div class="encabezado-superior">
+      <h1>KÖA</h1>
+      <button
+        id="boton-menu"
+        class="boton-menu"
+        type="button"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="menu-informacion"
+        onclick="alternarMenu(true)"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div class="buscador-encabezado">
+      <label class="solo-lectores" for="busqueda-productos">Buscar productos</label>
+      <input id="busqueda-productos" class="busqueda-productos" type="search" placeholder="Buscar productos..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search">
+      <button id="boton-buscar" class="boton-buscar" type="button" aria-label="Buscar productos" onclick="navegarA('buscar')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></svg>
+      </button>
+    </div>
   </header>
 
+  <section id="pantalla-inicio" class="pantalla-inicio" aria-label="Inicio">
+    <div class="accesos-principales">
+      <button type="button" class="acceso-inicio acceso-inicio-grande" onclick="navegarA('destacados')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.4l6.3-.9z"/></svg>
+        <span>Productos destacados</span>
+      </button>
+      <button type="button" class="acceso-inicio acceso-inicio-grande" onclick="navegarA('promociones')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.5 13 4h7v7l-9.5 9.5a2.1 2.1 0 0 1-3 0l-4-4a2.1 2.1 0 0 1 0-3Z"/><circle cx="16.5" cy="7.5" r="1"/><path d="m8 16 8-8m-7-1h.01M16 17h.01"/></svg>
+        <span>Promociones</span>
+      </button>
+    </div>
+
+    <div class="accesos-categorias-inicio" aria-label="Accesos a categorías">
+      <button type="button" class="acceso-inicio acceso-inicio-categoria" onclick="abrirCategoriaDesdeInicio('Helados')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v1h10V8a5 5 0 0 0-5-5Z"/><path d="M7 9h10l-1 11H8L7 9Zm2-3 2-2m4 3 2-2M12 9v11"/></svg>
+        <span>Helados</span>
+      </button>
+      <button type="button" class="acceso-inicio acceso-inicio-categoria" onclick="abrirCategoriaDesdeInicio('Bebidas')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3l2 2-1.5 15h-7L7 7l2-2V2Z"/><path d="M9 5h6m-6 7h6m-5-8v2"/></svg>
+        <span>Bebidas</span>
+      </button>
+      <button type="button" class="acceso-inicio acceso-inicio-categoria" onclick="abrirCategoriaDesdeInicio('Almacen')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2m-10 0h12l1 15H5L6 7Z"/></svg>
+        <span>Almacén</span>
+      </button>
+    </div>
+
+    <section id="carrusel-inicio" class="carrusel-inicio" aria-label="Promociones destacadas">
+      <div id="banners-inicio" class="banners-inicio"></div>
+      <div id="controles-inicio" class="controles-inicio" aria-label="Elegir promoción"></div>
+    </section>
+  </section>
+
   <!-- CATEGORÍAS -->
-  <div class="categorias" id="seccion-categorias" aria-label="Categorías">
+  <div class="categorias" id="seccion-categorias" aria-label="Categorías" hidden>
     <button type="button" class="categoria-opcion activa" data-categoria="Helados" aria-label="Helados" aria-pressed="true" onclick="cambiarCategoria('Helados')"><span aria-hidden="true">🍦</span></button>
     <button type="button" class="categoria-opcion" data-categoria="Bebidas" aria-label="Bebidas" aria-pressed="false" onclick="cambiarCategoria('Bebidas')"><span aria-hidden="true">🥤</span></button>
     <button type="button" class="categoria-opcion" data-categoria="Almacen" aria-label="Almacén" aria-pressed="false" onclick="cambiarCategoria('Almacen')"><span aria-hidden="true">🛒</span></button>
   </div>
 
   <!-- PRODUCTOS -->
-  <div id="pantalla-productos">
-    <label class="solo-lectores" for="busqueda-productos">Buscar productos</label>
-    <input id="busqueda-productos" class="busqueda-productos" type="search" placeholder="Buscar en todo el catálogo..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search">
+  <div id="pantalla-productos" hidden>
+    <h2 id="titulo-listado-productos" class="titulo-listado-productos" hidden>Productos destacados</h2>
     <p id="estado-busqueda" class="estado-busqueda" aria-live="polite" hidden></p>
     <div id="productos"></div>
   </div>
@@ -64,7 +105,7 @@
     <p id="aviso-promociones" class="aviso-promociones" hidden>El importe final y la disponibilidad serán confirmados por KOA. El envío por WhatsApp no reserva productos.</p>
   </section>
 
-  <div id="datos-cliente" class="datos-cliente">
+  <div id="datos-cliente" class="datos-cliente" hidden>
     <label class="solo-lectores" for="nombreCliente">Nombre de retiro</label>
   <input
     type="text"
