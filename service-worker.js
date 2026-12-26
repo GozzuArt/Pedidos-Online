@@ -1,6 +1,7 @@
-const CACHE_NAME = "koa-static-v1";
+const CACHE_NAME = "koa-static-v2";
 const PRECACHE_URLS = [
   "./css/style.css",
+  "./assets/koa-icon-180.png",
   "./assets/koa-icon-192.png",
   "./assets/koa-icon-512.png"
 ];
